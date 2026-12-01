@@ -19,7 +19,7 @@ export default function Contacto() {
         <p className="mt-3 text-suave">¿Tienes dudas sobre el curso o tu acceso? Escríbenos.</p>
         <div className="mt-6 space-y-3">
           <a className="btn-primario w-full py-3" href={whatsappLink('Hola, tengo una pregunta sobre el curso')} target="_blank" rel="noreferrer">Escribir por WhatsApp</a>
-          <a className="btn-secundario w-full py-3" href={`mailto:${CONTACTO.correo}`}>{CONTACTO.correo}</a>
+          {CONTACTO.correo && <a className="btn-secundario w-full py-3" href={`mailto:${CONTACTO.correo}`}>{CONTACTO.correo}</a>}
         </div>
         <p className="mt-8 font-semibold">Redes sociales</p>
         <div className="mt-2 flex flex-wrap gap-2">

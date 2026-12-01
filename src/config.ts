@@ -27,7 +27,7 @@ export const VENTA = {
 
 export const CONTACTO = {
   whatsapp: '522298690671', // número con lada de país, sin + ni espacios
-  correo: 'rebolledokar28@gmail.com',
+  correo: '', // correo de contacto público (vacío = no se muestra)
 }
 
 export const REDES: { nombre: string; url: string }[] = [

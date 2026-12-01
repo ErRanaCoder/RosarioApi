@@ -31,7 +31,7 @@ export function Footer({ conMenu = false }: { conMenu?: boolean }) {
         <div className="text-sm">
           <p className="font-semibold">Contacto</p>
           <a className="mt-2 block text-suave hover:text-marca" href={whatsappLink('Hola, tengo una pregunta sobre el curso')} target="_blank" rel="noreferrer">WhatsApp</a>
-          <a className="block break-all text-suave hover:text-marca" href={`mailto:${CONTACTO.correo}`}>{CONTACTO.correo}</a>
+          {CONTACTO.correo && <a className="block break-all text-suave hover:text-marca" href={`mailto:${CONTACTO.correo}`}>{CONTACTO.correo}</a>}
           <Link className="block text-suave hover:text-marca" to="/contacto">Escríbenos</Link>
         </div>
         <div className="text-sm">
