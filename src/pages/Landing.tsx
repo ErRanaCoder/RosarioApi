@@ -90,9 +90,9 @@ export default function Landing() {
           <p className="chip bg-oro-claro text-oro">Inscripción</p>
           <p className="font-titulo mt-4 text-5xl font-semibold">{VENTA.precio}</p>
           <p className="mt-1 text-suave">{VENTA.descripcionPrecio}</p>
-          <a href={VENTA.linkDePago} target="_blank" rel="noreferrer" className="btn-primario mt-6 w-full py-3 text-base">Comprar ahora</a>
+          <Link to="/pago" className="btn-primario mt-6 w-full py-3 text-base">Comprar ahora</Link>
           <ol className="mt-6 space-y-1 text-left text-sm text-suave">
-            <li>1. Paga con tarjeta, OXXO o transferencia.</li>
+            <li>1. <Link to="/pago" className="font-semibold text-marca underline">Paga con tarjeta, OXXO o transferencia</Link>.</li>
             <li>2. <Link to="/entrar?registro=1" className="font-semibold text-marca underline">Crea tu cuenta</Link> con tu correo.</li>
             <li>3. <a href={whatsappLink('Hola, ya pagué el curso. Mi correo es: ')} target="_blank" rel="noreferrer" className="font-semibold text-marca underline">Envíanos tu comprobante por WhatsApp</a> y activamos tu acceso.</li>
           </ol>

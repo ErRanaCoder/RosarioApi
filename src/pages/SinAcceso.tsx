@@ -13,7 +13,7 @@ export default function SinAcceso() {
           Tu cuenta ({profile?.email}) ya está creada. El contenido se activa cuando confirmamos tu pago.
         </p>
         <div className="mt-6 flex flex-col gap-3">
-          <a className="btn-primario py-3" href={VENTA.linkDePago} target="_blank" rel="noreferrer">Comprar el curso · {VENTA.precio}</a>
+          <Link className="btn-primario py-3" to="/pago">Comprar el curso · {VENTA.precio}</Link>
           <a className="btn-secundario py-3" href={whatsappLink(`Hola, ya pagué el curso. Mi correo es: ${profile?.email ?? ''}`)} target="_blank" rel="noreferrer">Ya pagué: enviar comprobante por WhatsApp</a>
           <button className="text-sm text-suave hover:text-marca" onClick={refreshProfile}>Ya me activaron, volver a revisar</button>
           <Link className="text-sm text-suave hover:text-marca" to="/app/perfil">Mi perfil</Link>

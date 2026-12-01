@@ -19,10 +19,26 @@ export const IMAGENES_SECCIONES = {
 }
 
 export const VENTA = {
-  precio: '$000 MXN',
+  precio: '$199 MXN',
   descripcionPrecio: 'Pago único · acceso de por vida',
-  // Link de pago de Mercado Pago (o Stripe Payment Link)
-  linkDePago: 'https://link.mercadopago.com.mx/TU-LINK',
+}
+
+// Datos para la página "Cómo hacer tu pago" (/pago).
+// Si un dato está vacío (''), la página muestra un botón para pedirlo por WhatsApp.
+export const PAGO = {
+  transferencia: {
+    banco: '',
+    titular: '',
+    clabe: '', // 18 dígitos
+    cuenta: '',
+  },
+  oxxo: {
+    tarjeta: '', // número de tarjeta de débito para depósito en OXXO (16 dígitos)
+    banco: '',
+    titular: '',
+  },
+  // Link de pago seguro con tarjeta (Mercado Pago o Stripe). Vacío = se pide por WhatsApp.
+  linkTarjeta: '',
 }
 
 export const CONTACTO = {

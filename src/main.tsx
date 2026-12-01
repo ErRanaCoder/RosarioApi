@@ -10,6 +10,7 @@ import Landing from './pages/Landing'
 import Entrar from './pages/Entrar'
 import NuevaContrasena from './pages/NuevaContrasena'
 import Contacto from './pages/Contacto'
+import Pago from './pages/Pago'
 import Inicio from './pages/Inicio'
 import Clases from './pages/Clases'
 import Clase from './pages/Clase'
@@ -35,6 +36,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="entrar" element={<Entrar />} />
             <Route path="nueva-contrasena" element={<NuevaContrasena />} />
             <Route path="contacto" element={<Contacto />} />
+            <Route path="pago" element={<Pago />} />
           </Route>
           <Route element={<RequireAccess />}>
             <Route element={<AppLayout />}>
