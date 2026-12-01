@@ -10,10 +10,10 @@ const navApp = [
   { to: '/app/certificado', label: 'Certificado', icon: '✧' },
 ]
 
-export function Logo() {
+export function Logo({ a }: { a?: string }) {
   const { session } = useAuth()
   return (
-    <Link to={session ? '/app' : '/'} className="flex items-center gap-2">
+    <Link to={a ?? (session ? '/app' : '/')} className="flex items-center gap-2">
       <img src={BRAND.logo} alt="" className="h-8 w-8" />
       <span className="font-titulo text-xl font-semibold text-tinta">{BRAND.nombre}</span>
     </Link>
@@ -25,7 +25,7 @@ export function Footer() {
     <footer className="mt-16 border-t border-linea bg-papel pb-24 md:pb-0">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 md:flex-row md:justify-between">
         <div>
-          <Logo />
+          <Logo a="/" />
           <p className="mt-2 max-w-sm text-sm text-suave">{BRAND.lema}</p>
         </div>
         <div className="text-sm">
