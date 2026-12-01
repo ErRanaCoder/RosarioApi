@@ -5,6 +5,7 @@ import { useCursos } from '../lib/useCursos'
 import { youtubeEmbed } from '../lib/youtube'
 import { useEsDemo } from '../auth/AuthProvider'
 import { Bloqueado, MiniaturaBloqueada } from '../components/VistaPrevia'
+import { Cruz } from '../components/Decoracion'
 
 export default function Clase() {
   const { id } = useParams()
@@ -49,7 +50,7 @@ export default function Clase() {
           <p className="text-sm text-suave">{mod?.title} · <span className="chip">{lesson.level}</span></p>
           <h1 className="mt-2 text-3xl font-semibold">{lesson.title}</h1>
         </div>
-        {demo ? <span className="chip">✦ Clase de muestra</span> : (
+        {demo ? <span className="chip inline-flex items-center gap-1.5"><Cruz className="h-3 w-2.5" /> Clase de muestra</span> : (
           <button onClick={() => { toggle(lesson.id, !visto) }} className={visto ? 'btn-secundario' : 'btn-primario'}>
             {visto ? '✓ Vista (desmarcar)' : 'Marcar como vista'}
           </button>

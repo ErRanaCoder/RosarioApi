@@ -45,11 +45,29 @@ export function ImagenSeccion({ src, alt, className = 'aspect-[16/10]', arco = f
 // ---------- Ornamentos de estilo catedral europea ----------
 
 // Rosetón gótico (vitral circular) en líneas doradas finas
-export function Roseton({ className = '', color = '#d6bc7f' }: { className?: string; color?: string }) {
+// Cruz botonada (de extremos trilobulados), como las de capillas y altares
+export function Cruz({ className = 'h-4 w-3', color = 'currentColor' }: { className?: string; color?: string }) {
+  const brote = (x: number, y: number, dx: number, dy: number) => (
+    <g key={`${x}-${y}`}>
+      <circle cx={x} cy={y} r="2.1" />
+      <circle cx={x + dy * 2} cy={y - dx * 2} r="1.5" transform={`translate(${-dx * 1.2} ${-dy * 1.2})`} />
+      <circle cx={x - dy * 2} cy={y + dx * 2} r="1.5" transform={`translate(${-dx * 1.2} ${-dy * 1.2})`} />
+    </g>
+  )
+  return (
+    <svg viewBox="0 0 24 32" className={className} fill={color} aria-hidden="true">
+      <rect x="10.6" y="4" width="2.8" height="25" rx="0.6" />
+      <rect x="4" y="9.6" width="16" height="2.8" rx="0.6" />
+      {[brote(12, 3.2, 0, -1), brote(12, 29.6, 0, 1), brote(3.2, 11, -1, 0), brote(20.8, 11, 1, 0)]}
+    </svg>
+  )
+}
+
+export function Roseton({ className = '', color = '#d6bc7f', grosor = 0.45 }: { className?: string; color?: string; grosor?: number }) {
   const petalos = Array.from({ length: 12 }, (_, i) => (i * 360) / 12)
   const perlas = Array.from({ length: 36 }, (_, i) => (i * 360) / 36)
   return (
-    <svg viewBox="-50 -50 100 100" className={className} fill="none" stroke={color} strokeWidth="0.45" aria-hidden="true">
+    <svg viewBox="-50 -50 100 100" className={className} fill="none" stroke={color} strokeWidth={grosor} aria-hidden="true">
       <circle r="49" />
       <circle r="46.5" />
       {perlas.map((a) => <circle key={a} r="1.1" cx={44 * Math.cos((a * Math.PI) / 180)} cy={44 * Math.sin((a * Math.PI) / 180)} />)}

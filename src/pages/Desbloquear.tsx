@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { Regresar } from '../components/Layout'
-import { Encabezado } from '../components/Decoracion'
+import { Cruz, Encabezado } from '../components/Decoracion'
 import FormularioClave from '../components/FormularioClave'
 import { useAuth } from '../auth/AuthProvider'
 import { PAGO, VENTA, whatsappLink } from '../config'
@@ -36,7 +36,7 @@ export default function Desbloquear() {
           <p className="font-titulo mt-2 text-5xl font-semibold">{VENTA.precio}</p>
           <p className="text-sm text-suave">{VENTA.descripcionPrecio}</p>
           <ul className="mt-5 space-y-2 text-left text-sm">
-            {incluye.map((i) => <li key={i} className="flex gap-2"><span className="text-oro">✦</span>{i}</li>)}
+            {incluye.map((i) => <li key={i} className="flex items-start gap-2"><Cruz className="mt-0.5 h-4 w-3 shrink-0 text-marca" />{i}</li>)}
           </ul>
           <a href={whatsappLink(PAGO.vistaPrevia)} target="_blank" rel="noreferrer" className="btn-primario mt-6 w-full py-3 text-base">💬 Comprar por WhatsApp</a>
           <Link to="/pago" className="mt-3 block text-sm text-suave hover:text-marca">Ver formas de pago (transferencia u OXXO)</Link>

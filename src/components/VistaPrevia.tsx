@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useAuth, useEsDemo } from '../auth/AuthProvider'
 import { PAGO, VENTA, VISTA_PREVIA, whatsappLink } from '../config'
 import { supabase } from '../lib/supabase'
+import { Cruz, Roseton } from './Decoracion'
 
 // Aviso fijo arriba mientras se navega con una clave de vista previa
 export function AvisoVistaPrevia() {
@@ -11,7 +12,7 @@ export function AvisoVistaPrevia() {
   return (
     <div className="border-b border-dorado/30 bg-noche text-marfil">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 text-sm">
-        <p><span className="text-dorado">✦ Vista previa</span> · Estás viendo una muestra del curso. Algunas secciones están bloqueadas.</p>
+        <p><span className="inline-flex items-center gap-1.5 text-dorado"><Cruz className="h-3.5 w-2.5" /> Vista previa</span> · Estás viendo una muestra del curso. Algunas secciones están bloqueadas.</p>
         <Link to="/app/desbloquear" className="rounded-full bg-dorado px-4 py-1.5 text-xs font-semibold text-noche hover:bg-[#e6cf98]">Desbloquear todo · {VENTA.precio}</Link>
       </div>
     </div>
@@ -76,7 +77,7 @@ export function TemporizadorVistaPrevia() {
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-4 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-labelledby="aviso-vp">
       <div className="tarjeta w-full max-w-md overflow-hidden shadow-2xl">
         <div className="fondo-noche px-6 pt-7 pb-6 text-center text-marfil">
-          <p className="text-4xl" aria-hidden="true">{termino ? '⏳' : '✦'}</p>
+          {termino ? <p className="text-4xl" aria-hidden="true">⏳</p> : <Roseton className="mx-auto h-16 w-16" grosor={1.1} />}
           <h2 id="aviso-vp" className="mt-2 text-3xl font-semibold text-marfil">{termino ? 'Tu vista previa terminó' : '¿Te está gustando el curso?'}</h2>
           <p className="mt-2 text-sm text-marfil/80">
             {termino
@@ -95,9 +96,9 @@ export function TemporizadorVistaPrevia() {
   )
 }
 
-// Miniatura difuminada de una clase bloqueada, con candado encima.
+// Miniatura de una clase bloqueada, con candado encima.
 // La imagen llega desde nuestro propio servidor (/api/miniatura), así el enlace del video no se revela.
-// Si no está disponible, se usa una imagen decorativa difuminada.
+// Si no está disponible, se usa una imagen decorativa.
 export function MiniaturaBloqueada({ leccionId, grande = false }: { leccionId: string; grande?: boolean }) {
   const [fallo, setFallo] = useState(false)
   return (
@@ -105,9 +106,9 @@ export function MiniaturaBloqueada({ leccionId, grande = false }: { leccionId: s
       {fallo ? (
         <div className="absolute inset-0 scale-125 bg-[url('/logo.webp')] bg-cover bg-center opacity-80 blur-lg" aria-hidden="true" />
       ) : (
-        <img src={`/api/miniatura/${leccionId}`} alt="" loading="lazy" onError={() => setFallo(true)} className="absolute inset-0 h-full w-full scale-110 object-cover blur-md" />
+        <img src={`/api/miniatura/${leccionId}`} alt="" loading="lazy" onError={() => setFallo(true)} className="absolute inset-0 h-full w-full object-cover" />
       )}
-      <div className="absolute inset-0 bg-linear-to-t from-noche/70 via-noche/25 to-noche/10" />
+      <div className="absolute inset-0 bg-linear-to-t from-noche/50 via-transparent to-transparent" />
       <div className="absolute inset-0 flex items-center justify-center">
         <span className={`flex items-center gap-2 rounded-full border border-white/30 bg-noche/55 font-semibold text-white shadow-lg backdrop-blur-md ${grande ? 'px-6 py-3 text-base' : 'px-3.5 py-1.5 text-xs'}`}>
           <span aria-hidden="true">🔒</span> Disponible al comprar

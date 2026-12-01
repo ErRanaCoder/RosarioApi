@@ -9,7 +9,7 @@ export default function ContenidoRetos() {
         { name: 'description', label: 'Descripción e instrucciones', type: 'textarea' },
         { name: 'image_url', label: 'Imagen (link, opcional)', type: 'url' },
       ]}
-      resumen={(r) => <span>✦ {String(r.title)}</span>}
+      resumen={(r) => <span>🏅 {String(r.title)}</span>}
     />
   )
 }

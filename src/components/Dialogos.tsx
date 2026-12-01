@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import CampoContrasena from './CampoContrasena'
+import { Cruz } from './Decoracion'
 
 // Ventanas propias de la app (en lugar de los avisos del navegador) y mensajes breves de confirmación
 
@@ -27,7 +28,7 @@ type Api = {
 
 const Ctx = createContext<Api | null>(null)
 
-const iconos: Record<Tono, string> = { normal: '✦', peligro: '!', exito: '✓', error: '!' }
+const iconos: Record<Tono, ReactNode> = { normal: <Cruz className="h-5 w-4" />, peligro: '!', exito: '✓', error: '!' }
 const coloresIcono: Record<Tono, string> = {
   normal: 'bg-marca-claro text-marca',
   peligro: 'bg-red-100 text-red-700',
