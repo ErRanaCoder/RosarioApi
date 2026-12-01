@@ -124,18 +124,18 @@ export default function Pago() {
         <ol className="mt-5 space-y-4">
           <li className="flex gap-3">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-marca-claro text-sm font-bold text-marca">1</span>
-            <p><Link to="/entrar?registro=1" className="font-semibold text-marca underline">Crea tu cuenta</Link> con tu correo y una contraseña.</p>
+            <p>Envíanos tu comprobante por WhatsApp.</p>
           </li>
           <li className="flex gap-3">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-marca-claro text-sm font-bold text-marca">2</span>
-            <p>Envíanos tu comprobante por WhatsApp junto con el correo con el que te registraste.</p>
+            <p>Te respondemos con tu <b>clave de acceso</b>.</p>
           </li>
           <li className="flex gap-3">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-marca-claro text-sm font-bold text-marca">3</span>
-            <p>Activamos tu acceso y ya puedes entrar a tu curso.</p>
+            <p><Link to="/entrar" className="font-semibold text-marca underline">Entra a tu curso</Link> escribiendo solo tu nombre y la clave.</p>
           </li>
         </ol>
-        <a href={whatsappLink('Hola, ya pagué el curso. Te envío mi comprobante. Mi correo es: ')} target="_blank" rel="noreferrer" className="btn-primario mt-6 w-full py-3 text-base">
+        <a href={whatsappLink('Hola, ya pagué el curso. Te envío mi comprobante.')} target="_blank" rel="noreferrer" className="btn-primario mt-6 w-full py-3 text-base">
           Enviar mi comprobante por WhatsApp
         </a>
       </section>

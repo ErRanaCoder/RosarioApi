@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { BRAND, CONTACTO, REDES, whatsappLink } from '../config'
 import { isAdmin, useAuth } from '../auth/AuthProvider'
+import { useSalir } from './Salir'
 
 const navApp = [
   { to: '/app', label: 'Inicio', icon: '⌂', end: true },
@@ -70,7 +71,8 @@ export function PublicLayout() {
 }
 
 export function AppLayout() {
-  const { profile, signOut } = useAuth()
+  const { profile } = useAuth()
+  const salir = useSalir()
   const navigate = useNavigate()
   const items = isAdmin(profile) ? [...navApp, { to: '/admin', label: 'Admin', icon: '⚙' }] : navApp
   return (
@@ -87,7 +89,7 @@ export function AppLayout() {
           </nav>
           <div className="flex items-center gap-2 text-sm">
             <NavLink to="/app/perfil" className="rounded-full px-3 py-2 text-suave hover:text-marca">Mi perfil</NavLink>
-            <button className="hidden text-suave hover:text-marca sm:block" onClick={async () => { await signOut(); navigate('/') }}>Salir</button>
+            <button className="hidden text-suave hover:text-marca sm:block" onClick={async () => { if (await salir()) navigate('/') }}>Salir</button>
           </div>
         </div>
       </header>

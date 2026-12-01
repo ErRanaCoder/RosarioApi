@@ -1,16 +1,19 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../auth/AuthProvider'
+import { esConClave, useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import CampoContrasena from '../components/CampoContrasena'
 import { Regresar } from '../components/Layout'
+import { useSalir } from '../components/Salir'
 
 export default function Perfil() {
-  const { profile, refreshProfile, signOut } = useAuth()
+  const { session, profile, refreshProfile } = useAuth()
+  const salir = useSalir()
   const navigate = useNavigate()
   const [nombre, setNombre] = useState(profile?.full_name ?? '')
   const [password, setPassword] = useState('')
   const [aviso, setAviso] = useState('')
+  const conClave = esConClave(session)
 
   async function guardar(e: FormEvent) {
     e.preventDefault()
@@ -26,14 +29,16 @@ export default function Perfil() {
       <div><Regresar /></div>
       <h1 className="text-4xl font-semibold">Mi perfil</h1>
       <form onSubmit={guardar} className="tarjeta mt-6 space-y-4 p-6">
-        <div><label className="etiqueta">Correo</label><p className="text-sm text-suave">{profile?.email}</p></div>
-        <div><label className="etiqueta">Acceso al curso</label><p className="text-sm">{profile?.has_access || profile?.role === 'admin' ? '✓ Activo' : 'Pendiente de activar'}</p></div>
+        {conClave
+          ? <div><label className="etiqueta">Forma de entrar</label><p className="text-sm text-suave">Con tu nombre y clave de acceso</p></div>
+          : <div><label className="etiqueta">Correo</label><p className="text-sm text-suave">{profile?.email}</p></div>}
+        <div><label className="etiqueta">Acceso al curso</label><p className="text-sm">{profile?.has_access || profile?.role === 'admin' ? '✓ Activo' : 'Sin acceso activo'}</p></div>
         <div><label className="etiqueta" htmlFor="nombre">Nombre completo (aparece en tu certificado)</label><input id="nombre" className="campo" value={nombre} onChange={(e) => setNombre(e.target.value)} /></div>
-        <div><label className="etiqueta" htmlFor="pw">Nueva contraseña (opcional)</label><CampoContrasena id="pw" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></div>
+        {!conClave && <div><label className="etiqueta" htmlFor="pw">Nueva contraseña (opcional)</label><CampoContrasena id="pw" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></div>}
         <button className="btn-primario w-full">Guardar</button>
         {aviso && <p className="text-sm text-marca">{aviso}</p>}
       </form>
-      <button className="btn-secundario mt-4 w-full" onClick={async () => { await signOut(); navigate('/') }}>Cerrar sesión</button>
+      <button className="btn-secundario mt-4 w-full" onClick={async () => { if (await salir()) navigate('/') }}>Cerrar sesión</button>
     </div>
   )
 }

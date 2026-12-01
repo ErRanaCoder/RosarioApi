@@ -4,8 +4,11 @@ export type Profile = {
   full_name: string | null
   role: 'alumna' | 'admin'
   has_access: boolean
+  key_id?: string | null
   created_at: string
 }
+
+export type AccessKey = { id: string; clave: string; nota: string | null; activa: boolean; created_at: string }
 
 export type Course = { id: string; title: string; description: string | null; image_url: string | null; position: number }
 export type Module = { id: string; course_id: string; title: string; position: number }

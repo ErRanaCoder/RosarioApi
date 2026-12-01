@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 
 const tabs = [
   { to: '/admin', label: 'Alumnas', end: true },
+  { to: '/admin/claves', label: 'Claves de acceso' },
   { to: '/admin/clases', label: 'Cursos y clases' },
   { to: '/admin/pdfs', label: 'PDFs' },
   { to: '/admin/retos', label: 'Retos' },

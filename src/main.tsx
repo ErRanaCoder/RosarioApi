@@ -11,6 +11,8 @@ import Entrar from './pages/Entrar'
 import NuevaContrasena from './pages/NuevaContrasena'
 import Contacto from './pages/Contacto'
 import Pago from './pages/Pago'
+import AccesoAdmin from './pages/AccesoAdmin'
+import Claves from './pages/admin/Claves'
 import Inicio from './pages/Inicio'
 import Clases from './pages/Clases'
 import Clase from './pages/Clase'
@@ -37,6 +39,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="nueva-contrasena" element={<NuevaContrasena />} />
             <Route path="contacto" element={<Contacto />} />
             <Route path="pago" element={<Pago />} />
+            <Route path="acceso-admin" element={<AccesoAdmin />} />
           </Route>
           <Route element={<RequireAccess />}>
             <Route element={<AppLayout />}>
@@ -50,6 +53,7 @@ createRoot(document.getElementById('root')!).render(
               <Route element={<RequireAdmin />}>
                 <Route path="admin" element={<Admin />}>
                   <Route index element={<Alumnas />} />
+                  <Route path="claves" element={<Claves />} />
                   <Route path="clases" element={<ContenidoClases />} />
                   <Route path="pdfs" element={<ContenidoPdfs />} />
                   <Route path="retos" element={<ContenidoRetos />} />

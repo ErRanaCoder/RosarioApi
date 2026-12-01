@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import type { Profile } from '../lib/types'
@@ -20,7 +20,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [profileError, setProfileError] = useState<string | null>(null)
 
+  const turno = useRef(0)
   const fetchProfile = useCallback(async (s: Session | null) => {
+    const mio = ++turno.current // si llega una respuesta vieja después de una nueva, se ignora
     if (!s) {
       setProfile(null)
       setProfileError(null)
@@ -33,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (r.error) error = r.error
       else ({ data, error } = await supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle())
     }
+    if (mio !== turno.current) return
     if (error) console.error('Error al cargar el perfil', error)
     setProfileError(error ? `${error.message}${'code' in error && error.code ? ` (${error.code})` : ''}` : data ? null : 'No se encontró el perfil de esta cuenta.')
     setProfile((data as Profile) ?? null)
@@ -57,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile,
     loading,
     profileError,
-    refreshProfile: () => fetchProfile(session),
+    refreshProfile: async () => { const { data } = await supabase.auth.getSession(); await fetchProfile(data.session) },
     signOut: async () => {
       await supabase.auth.signOut()
       setProfile(null)
@@ -73,5 +76,6 @@ export function useAuth() {
   return ctx
 }
 
+export const esConClave = (s: Session | null) => Boolean(s?.user.is_anonymous)
 export const isAdmin = (p: Profile | null) => p?.role === 'admin'
 export const canSeeContent = (p: Profile | null) => Boolean(p && (p.has_access || p.role === 'admin'))
