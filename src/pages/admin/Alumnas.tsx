@@ -58,6 +58,14 @@ export default function Alumnas() {
     setAviso(data ? `Listo: ${p.email} ya puede entrar con la nueva contraseña.` : `No se encontró la cuenta ${p.email}.`)
   }
 
+  async function eliminar(p: Profile) {
+    if (!window.confirm(`¿Eliminar la cuenta ${p.email}? Se borra su cuenta, su acceso y su avance. No se puede deshacer.`)) return
+    const { data, error } = await supabase.rpc('admin_delete_user', { target_email: p.email })
+    if (error) { window.alert(`No se pudo eliminar: ${error.message}`); return }
+    setAviso(data ? `Se eliminó la cuenta ${p.email}.` : `No se encontró la cuenta ${p.email}.`)
+    cargar()
+  }
+
   async function cambiarAcceso(p: Profile) {
     if (p.has_access) return quitar(p.email)
     const { error } = await supabase.from('allowed_emails').upsert({ email: p.email.toLowerCase() })
@@ -95,7 +103,7 @@ export default function Alumnas() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-crema text-left text-suave">
-              <tr><th className="px-5 py-2">Nombre</th><th className="px-5 py-2">Correo</th><th className="px-5 py-2">Avance</th><th className="px-5 py-2">Acceso</th><th className="px-5 py-2">Contraseña</th></tr>
+              <tr><th className="px-5 py-2">Nombre</th><th className="px-5 py-2">Correo</th><th className="px-5 py-2">Avance</th><th className="px-5 py-2">Acceso</th><th className="px-5 py-2">Contraseña</th><th className="px-5 py-2"></th></tr>
             </thead>
             <tbody>
               {filtradas.map((p) => (
@@ -112,6 +120,9 @@ export default function Alumnas() {
                   </td>
                   <td className="px-5 py-3">
                     <button onClick={() => nuevaContrasena(p)} className="text-xs font-semibold text-marca hover:underline">Poner nueva</button>
+                  </td>
+                  <td className="px-5 py-3">
+                    {p.role !== 'admin' && <button onClick={() => eliminar(p)} className="text-xs text-suave hover:text-red-700 hover:underline">Eliminar</button>}
                   </td>
                 </tr>
               ))}
