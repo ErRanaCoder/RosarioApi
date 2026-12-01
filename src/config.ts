@@ -12,10 +12,10 @@ export const BRAND = {
 // Guarda cada imagen dentro de /public/secciones/ y escribe aquí su ruta, por ejemplo '/secciones/clases.jpg'.
 // Mientras esté vacía ('') se muestra un recuadro de espacio para la imagen.
 export const IMAGENES_SECCIONES = {
-  clases: '',
-  guias: '',
-  retos: '',
-  certificado: '',
+  clases: '/secciones/clases.svg',
+  guias: '/secciones/guias.svg',
+  retos: '/secciones/retos.svg',
+  certificado: '/secciones/certificado.svg',
 }
 
 export const VENTA = {

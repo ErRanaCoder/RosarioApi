@@ -104,7 +104,7 @@ export function MiniaturaBloqueada({ leccionId, grande = false }: { leccionId: s
   return (
     <div className="absolute inset-0 overflow-hidden bg-noche">
       {fallo ? (
-        <div className="absolute inset-0 scale-125 bg-[url('/logo.webp')] bg-cover bg-center opacity-80 blur-lg" aria-hidden="true" />
+        <img src="/secciones/clases.svg" alt="" className="absolute inset-0 h-full w-full object-cover" aria-hidden="true" />
       ) : (
         <img src={`/api/miniatura/${leccionId}`} alt="" loading="lazy" onError={() => setFallo(true)} className="absolute inset-0 h-full w-full object-cover" />
       )}

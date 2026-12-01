@@ -39,9 +39,24 @@ async function miniatura(id, env, ctx) {
   return resp
 }
 
+// Para revisar desde el navegador: /api/miniatura/estado
+async function estado(env) {
+  const r = { llave_configurada: !!env.SUPABASE_SERVICE_ROLE_KEY, conexion_supabase: 'sin probar', clases_con_video: 0 }
+  if (r.llave_configurada) {
+    const k = env.SUPABASE_SERVICE_ROLE_KEY
+    const x = await fetch(`${env.SUPABASE_URL}/rest/v1/lessons?select=youtube_url`, {
+      headers: k.startsWith('eyJ') ? { apikey: k, Authorization: `Bearer ${k}` } : { apikey: k },
+    })
+    r.conexion_supabase = x.ok ? 'ok' : `error ${x.status}`
+    if (x.ok) r.clases_con_video = (await x.json()).filter((f) => youtubeId(f.youtube_url)).length
+  }
+  return new Response(JSON.stringify(r, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } })
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    if (url.pathname === '/api/miniatura/estado') return estado(env)
     const m = url.pathname.match(/^\/api\/miniatura\/([^/]+)$/)
     if (m) return miniatura(m[1], env, ctx)
     if (url.pathname.startsWith('/api/')) return new Response('No encontrado', { status: 404 })
