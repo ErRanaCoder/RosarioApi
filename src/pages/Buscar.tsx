@@ -6,6 +6,8 @@ import { useCursos } from '../lib/useCursos'
 import { youtubeThumb } from '../lib/youtube'
 import type { Resource } from '../lib/types'
 import { Encabezado } from '../components/Decoracion'
+import { useEsDemo } from '../auth/AuthProvider'
+import { BotonBloqueado } from '../components/VistaPrevia'
 
 type Filtro = 'todo' | 'videos' | 'guias'
 
@@ -18,6 +20,7 @@ export default function Buscar() {
   const [error, setError] = useState<unknown>(null)
   const [texto, setTexto] = useState('')
   const [filtro, setFiltro] = useState<Filtro>('todo')
+  const demo = useEsDemo()
   useEffect(() => { loadResources().then(setGuias).catch(setError) }, [])
 
   const videos = useMemo(() => (courses ?? []).flatMap((c) => c.modules.flatMap((m) => m.lessons.map((l) => ({ ...l, modulo: m.title, curso: c.title })))), [courses])
@@ -95,10 +98,10 @@ export default function Buscar() {
             {videosFiltrados.map((v) => {
               const thumb = youtubeThumb(v.youtube_url)
               return (
-                <Link key={v.id} to={`/app/clase/${v.id}`} className="tarjeta flex gap-3 p-3 transition hover:border-oro">
+                <Link key={v.id} to={v.bloqueada ? '/app/desbloquear' : `/app/clase/${v.id}`} className="tarjeta flex gap-3 p-3 transition hover:border-oro">
                   <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-lg bg-oro-claro">
                     {thumb && <img src={thumb} alt="" className="h-full w-full object-cover" loading="lazy" />}
-                    <span className="absolute inset-0 flex items-center justify-center text-2xl text-white drop-shadow">▶</span>
+                    <span className={`absolute inset-0 flex items-center justify-center text-2xl text-white drop-shadow ${v.bloqueada ? 'bg-noche/70' : ''}`}>{v.bloqueada ? '🔒' : '▶'}</span>
                   </div>
                   <div className="min-w-0">
                     <p className="font-semibold leading-snug">{v.title}</p>
@@ -120,10 +123,12 @@ export default function Buscar() {
               <div key={g.id} className="tarjeta flex flex-col p-4">
                 <p className="font-semibold">{g.title}</p>
                 {g.description && <p className="mt-1 flex-1 text-sm text-suave">{g.description}</p>}
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <button className="btn-primario py-2" onClick={() => abrir(g, false)}>Leer</button>
-                  <button className="btn-secundario py-2" onClick={() => abrir(g, true)}>Descargar</button>
-                </div>
+                {demo ? <BotonBloqueado texto="Disponible al comprar" className="mt-3 w-full py-2" /> : (
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button className="btn-primario py-2" onClick={() => abrir(g, false)}>Leer</button>
+                    <button className="btn-secundario py-2" onClick={() => abrir(g, true)}>Descargar</button>
+                  </div>
+                )}
               </div>
             ))}
           </div>

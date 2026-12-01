@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth, useEsDemo } from '../auth/AuthProvider'
 import { Cargando, ErrorBox, Icono, ProgressBar } from '../components/Layout'
 import { lessonsOf } from '../lib/data'
 import { useCursos } from '../lib/useCursos'
 import { AnilloAvance, Divisor, ImagenSeccion, Roseton, Rosario } from '../components/Decoracion'
-import { IMAGENES_SECCIONES } from '../config'
+import { IMAGENES_SECCIONES, VENTA } from '../config'
 
 const accesos = [
   { to: '/app/clases', t: 'Clases en video', d: 'Aprende paso a paso por niveles', img: IMAGENES_SECCIONES.clases },
@@ -24,6 +24,7 @@ const romanos = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'X
 export default function Inicio() {
   const { profile } = useAuth()
   const { courses, done, error } = useCursos()
+  const demo = useEsDemo()
   if (error) return <ErrorBox error={error} />
   if (!courses) return <Cargando />
   const nombre = profile?.full_name?.split(' ')[0]
@@ -32,7 +33,7 @@ export default function Inicio() {
   const todas = principal ? lessonsOf(principal) : []
   const vistas = todas.filter((l) => done.has(l.id)).length
   const pct = todas.length ? vistas / todas.length : 0
-  const siguiente = todas.find((l) => !done.has(l.id))
+  const siguiente = demo ? todas.find((l) => !l.bloqueada) : todas.find((l) => !done.has(l.id))
   const moduloSiguiente = siguiente && principal?.modules.find((m) => m.lessons.some((l) => l.id === siguiente.id))
 
   return (
@@ -42,22 +43,22 @@ export default function Inicio() {
         <Roseton className="pointer-events-none absolute -top-24 -right-24 h-[420px] w-[420px] opacity-[0.16] sm:opacity-25" />
         <div className="relative grid items-center gap-8 px-6 py-9 sm:px-10 sm:py-12 md:grid-cols-[1fr_auto]">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.3em] text-dorado uppercase">Bienvenida a tu curso</p>
+            <p className="text-[11px] font-semibold tracking-[0.3em] text-dorado uppercase">{demo ? 'Vista previa del curso' : 'Bienvenida a tu curso'}</p>
             <h1 className="mt-3 flex flex-wrap items-center gap-3 text-4xl leading-tight font-semibold sm:text-5xl">
               Hola{nombre ? `, ${nombre}` : ''} <Rosario className="h-12 w-9 sm:h-14 sm:w-11" />
             </h1>
             <div className="mt-4 h-px w-24 bg-linear-to-r from-dorado to-transparent" />
-            <p className="mt-4 max-w-lg text-marfil/80">Qué gusto tenerte aquí. Sigue aprendiendo a tu ritmo, una cuenta a la vez.</p>
+            <p className="mt-4 max-w-lg text-marfil/80">{demo ? 'Qué gusto tenerte aquí. Mira la clase de muestra y conoce todo lo que incluye el curso.' : 'Qué gusto tenerte aquí. Sigue aprendiendo a tu ritmo, una cuenta a la vez.'}</p>
 
             {principal && (
               <div className="mt-7 max-w-lg rounded-2xl border border-dorado/30 bg-white/5 p-4 backdrop-blur-sm sm:p-5">
                 {siguiente ? (
                   <>
-                    <p className="text-xs tracking-wide text-dorado uppercase">{vistas ? 'Tu siguiente clase' : 'Empieza aquí'}</p>
+                    <p className="text-xs tracking-wide text-dorado uppercase">{demo ? 'Clase de muestra' : vistas ? 'Tu siguiente clase' : 'Empieza aquí'}</p>
                     <p className="font-titulo mt-1 text-2xl leading-snug font-semibold">{siguiente.title}</p>
                     {moduloSiguiente && <p className="text-sm text-marfil/70">{moduloSiguiente.title}</p>}
                     <Link to={`/app/clase/${siguiente.id}`} className="btn-primario mt-4 w-full py-3 text-base sm:w-auto sm:px-7">
-                      {vistas ? 'Continuar donde me quedé' : 'Empezar la primera clase'} →
+                      {demo ? 'Ver la clase de muestra' : vistas ? 'Continuar donde me quedé' : 'Empezar la primera clase'} →
                     </Link>
                   </>
                 ) : todas.length > 0 ? (
@@ -152,7 +153,8 @@ export default function Inicio() {
       {/* Herramientas */}
       <section className="grid gap-3 sm:grid-cols-3">
         {herramientas.map((h) => (
-          <Link key={h.to} to={h.to} className="tarjeta flex items-center gap-4 p-4 transition hover:border-oro">
+          <Link key={h.to} to={h.to} className="tarjeta relative flex items-center gap-4 p-4 transition hover:border-oro">
+            {demo && h.to !== '/app/buscar' && <span className="absolute top-2 right-3 text-sm" title={`Disponible al comprar · ${VENTA.precio}`}>🔒</span>}
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-oro-claro text-marca"><Icono n={h.icon} /></span>
             <span>
               <span className="block font-semibold">{h.t}</span>

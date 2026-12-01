@@ -103,7 +103,7 @@ export default function Landing() {
           <p className="mt-1 text-suave">{VENTA.descripcionPrecio}</p>
           <Link to="/pago" className="btn-primario mt-6 w-full py-3 text-base">Comprar ahora</Link>
           <ol className="mt-6 space-y-1 text-left text-sm text-suave">
-            <li>1. <Link to="/pago" className="font-semibold text-marca underline">Paga con tarjeta, OXXO o transferencia</Link>.</li>
+            <li>1. <Link to="/pago" className="font-semibold text-marca underline">Paga por transferencia o en OXXO</Link>.</li>
             <li>2. <a href={whatsappLink('Hola, ya pagué el curso. Te envío mi comprobante.')} target="_blank" rel="noreferrer" className="font-semibold text-marca underline">Envíanos tu comprobante por WhatsApp</a> y te mandamos tu clave.</li>
             <li>3. <Link to="/entrar" className="font-semibold text-marca underline">Entra</Link> con tu nombre y la clave.</li>
           </ol>

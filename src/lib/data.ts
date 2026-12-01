@@ -6,14 +6,21 @@ export type CourseTree = Course & { modules: (Module & { lessons: Lesson[] })[] 
 const byPos = <T extends { position: number }>(a: T, b: T) => a.position - b.position
 
 export async function loadCourses(): Promise<CourseTree[]> {
-  const [c, m, l] = await Promise.all([
+  const [c, m, l, t] = await Promise.all([
     supabase.from('courses').select('*'),
     supabase.from('modules').select('*'),
     supabase.from('lessons').select('*'),
+    supabase.rpc('temario_lecciones'),
   ])
   const err = c.error ?? m.error ?? l.error
   if (err) throw err
-  const lessons = (l.data as Lesson[]).sort(byPos)
+  const visibles = l.data as Lesson[]
+  // En la vista previa solo llegan las clases de muestra; las demás se muestran con candado
+  const ids = new Set(visibles.map((x) => x.id))
+  const bloqueadas = t.error || !t.data ? [] : (t.data as Lesson[])
+    .filter((x) => !ids.has(x.id))
+    .map((x) => ({ ...x, description: null, youtube_url: '', bloqueada: true }))
+  const lessons = [...visibles, ...bloqueadas].sort(byPos)
   const modules = (m.data as Module[]).sort(byPos)
   return (c.data as Course[]).sort(byPos).map((course) => ({
     ...course,

@@ -1,7 +1,9 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { BRAND, CONTACTO, REDES, whatsappLink } from '../config'
 import { isAdmin, useAuth } from '../auth/AuthProvider'
 import { useSalir } from './Salir'
+import { AvisoVistaPrevia, TemporizadorVistaPrevia } from './VistaPrevia'
 
 // Íconos del menú (trazos sencillos)
 const ICONOS: Record<string, string> = {
@@ -11,6 +13,8 @@ const ICONOS: Record<string, string> = {
   buscar: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-4.3-4.3',
   calculadora: 'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M8 6h8v3H8z M8 13h.01 M12 13h.01 M16 13h.01 M8 17h.01 M12 17h.01 M16 17h.01',
   tienda: 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z M3 6h18 M16 10a4 4 0 0 1-8 0',
+  retos: 'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M17 5h3v2a3 3 0 0 1-3 3 M7 5H4v2a3 3 0 0 0 3 3',
+  mas: 'M4 7h16 M4 12h16 M4 17h16',
   admin: 'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6',
 }
 export function Icono({ n }: { n: string }) {
@@ -25,6 +29,7 @@ const navApp = [
   { to: '/app', label: 'Inicio', corto: 'Inicio', icon: 'inicio', end: true },
   { to: '/app/clases', label: 'Clases', corto: 'Clases', icon: 'clases' },
   { to: '/app/guias', label: 'Guías', corto: 'Guías', icon: 'guias' },
+  { to: '/app/retos', label: 'Retos', corto: 'Retos', icon: 'retos' },
   { to: '/app/buscar', label: 'Buscar', corto: 'Buscar', icon: 'buscar' },
   { to: '/app/calculadora', label: 'Calculadora', corto: 'Calcular', icon: 'calculadora' },
   { to: '/app/tienda', label: 'Tienda', corto: 'Tienda', icon: 'tienda' },
@@ -112,20 +117,55 @@ export function AppLayout() {
           </div>
         </div>
       </header>
+      <AvisoVistaPrevia />
+      <TemporizadorVistaPrevia />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />
       </main>
       <Footer conMenu />
       {/* Menú inferior tipo app en el celular */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid border-t border-linea bg-papel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
-        {items.map((i) => (
-          <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[10.5px] ${isActive ? 'font-semibold text-marca' : 'text-suave'}`}>
-            <Icono n={i.icon} />
-            {i.corto}
-          </NavLink>
-        ))}
-      </nav>
+      <MenuCelular items={items} />
     </div>
+  )
+}
+
+// Menú inferior del celular: 4 accesos principales + "Más" con el resto
+function MenuCelular({ items }: { items: { to: string; label: string; corto: string; icon: string; end?: boolean }[] }) {
+  const [abierto, setAbierto] = useState(false)
+  const loc = useLocation()
+  useEffect(() => { setAbierto(false) }, [loc.pathname])
+  const principales = items.slice(0, 4)
+  const resto = items.slice(4)
+  const enResto = resto.some((i) => loc.pathname.startsWith(i.to))
+  const clase = (activo: boolean) => `flex flex-col items-center gap-0.5 py-2 text-[11px] ${activo ? 'font-semibold text-marca' : 'text-suave'}`
+  return (
+    <>
+      {abierto && <button className="fixed inset-0 z-30 bg-noche/30 lg:hidden" aria-label="Cerrar menú" onClick={() => setAbierto(false)} />}
+      <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden">
+        {abierto && (
+          <div className="mx-3 mb-2 grid grid-cols-3 gap-2 rounded-2xl border border-linea bg-papel p-3 shadow-[0_-8px_30px_rgba(29,31,54,0.15)]">
+            {resto.map((i) => (
+              <NavLink key={i.to} to={i.to} className={({ isActive }) => `flex flex-col items-center gap-1 rounded-xl py-3 text-xs ${isActive ? 'bg-oro-claro font-semibold text-marca' : 'text-suave'}`}>
+                <Icono n={i.icon} />
+                {i.label}
+              </NavLink>
+            ))}
+          </div>
+        )}
+        <nav className="grid grid-cols-5 border-t border-linea bg-papel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+          {principales.map((i) => (
+            <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => clase(isActive)}>
+              <Icono n={i.icon} />
+              {i.corto}
+            </NavLink>
+          ))}
+          <button className={clase(abierto || enResto)} onClick={() => setAbierto((a) => !a)} aria-expanded={abierto}>
+            <Icono n="mas" />
+            Más
+          </button>
+        </nav>
+      </div>
+    </>
   )
 }
 

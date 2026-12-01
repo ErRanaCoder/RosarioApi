@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Regresar } from '../components/Layout'
 import { Encabezado } from '../components/Decoracion'
+import { useEsDemo } from '../auth/AuthProvider'
+import { Bloqueado } from '../components/VistaPrevia'
 
 const amazon = (q: string) => `https://www.amazon.com.mx/s?k=${encodeURIComponent(q)}`
 const mercadoLibre = (q: string) => `https://listado.mercadolibre.com.mx/${encodeURIComponent(q.trim().replace(/\s+/g, '-'))}`
@@ -33,11 +35,20 @@ function Botones({ q }: { q: string }) {
 export default function Tienda() {
   const [texto, setTexto] = useState('')
   const [buscado, setBuscado] = useState('')
+  const demo = useEsDemo()
 
   function buscar(e: FormEvent) {
     e.preventDefault()
     setBuscado(texto.trim())
   }
+
+  if (demo) return (
+    <div>
+      <div><Regresar /></div>
+      <Encabezado etiqueta="Materiales" titulo="Tienda de materiales" />
+      <Bloqueado texto="Encuentra con un clic cuentas, perlas, crucifijos, medallas, hilo y más en Amazon México y Mercado Libre." />
+    </div>
+  )
 
   return (
     <div>

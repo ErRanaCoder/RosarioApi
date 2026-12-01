@@ -3,10 +3,13 @@ import { Cargando, ErrorBox, Regresar } from '../components/Layout'
 import { loadResources, pdfUrl } from '../lib/data'
 import type { Resource } from '../lib/types'
 import { Encabezado } from '../components/Decoracion'
+import { useEsDemo } from '../auth/AuthProvider'
+import { BotonBloqueado } from '../components/VistaPrevia'
 
 export default function Guias() {
   const [items, setItems] = useState<Resource[] | null>(null)
   const [error, setError] = useState<unknown>(null)
+  const demo = useEsDemo()
   useEffect(() => { loadResources().then(setItems).catch(setError) }, [])
 
   async function abrir(r: Resource, download: boolean) {
@@ -35,10 +38,12 @@ export default function Guias() {
             <p className="text-2xl">📖</p>
             <p className="font-titulo mt-2 text-xl font-semibold">{r.title}</p>
             {r.description && <p className="mt-1 flex-1 text-sm text-suave">{r.description}</p>}
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <button className="btn-primario" onClick={() => abrir(r, false)}>Leer</button>
-              <button className="btn-secundario" onClick={() => abrir(r, true)}>Descargar</button>
-            </div>
+            {demo ? <BotonBloqueado texto="Disponible al comprar" className="mt-4 w-full" /> : (
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <button className="btn-primario" onClick={() => abrir(r, false)}>Leer</button>
+                <button className="btn-secundario" onClick={() => abrir(r, true)}>Descargar</button>
+              </div>
+            )}
           </div>
         ))}
       </div>

@@ -3,10 +3,13 @@ import { Cargando, ErrorBox, Regresar } from '../components/Layout'
 import { lessonsOf } from '../lib/data'
 import { useCursos } from '../lib/useCursos'
 import { youtubeEmbed } from '../lib/youtube'
+import { useEsDemo } from '../auth/AuthProvider'
+import { Bloqueado } from '../components/VistaPrevia'
 
 export default function Clase() {
   const { id } = useParams()
   const { courses, done, error, toggle } = useCursos()
+  const demo = useEsDemo()
   if (error) return <ErrorBox error={error} />
   if (!courses) return <Cargando />
   const course = courses.find((c) => lessonsOf(c).some((l) => l.id === id))
@@ -19,6 +22,14 @@ export default function Clase() {
   const next = all[idx + 1]
   const embed = youtubeEmbed(lesson.youtube_url)
   const visto = done.has(lesson.id)
+  if (lesson.bloqueada) return (
+    <div className="mx-auto max-w-2xl">
+      <div className="flex flex-wrap gap-2"><Regresar to="/app/clases" label="Todas las clases" /></div>
+      <p className="mt-4 text-sm text-suave">{mod?.title} · Clase {idx + 1} de {all.length}</p>
+      <h1 className="mt-1 mb-6 text-3xl font-semibold">{lesson.title}</h1>
+      <Bloqueado titulo="Esta clase es parte del curso completo" texto="En la vista previa puedes ver las clases de muestra. Compra el curso para ver todas las clases en video." />
+    </div>
+  )
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -35,9 +46,11 @@ export default function Clase() {
           <p className="text-sm text-suave">{mod?.title} · <span className="chip">{lesson.level}</span></p>
           <h1 className="mt-2 text-3xl font-semibold">{lesson.title}</h1>
         </div>
-        <button onClick={() => { toggle(lesson.id, !visto) }} className={visto ? 'btn-secundario' : 'btn-primario'}>
-          {visto ? '✓ Vista (desmarcar)' : 'Marcar como vista'}
-        </button>
+        {demo ? <span className="chip">✦ Clase de muestra</span> : (
+          <button onClick={() => { toggle(lesson.id, !visto) }} className={visto ? 'btn-secundario' : 'btn-primario'}>
+            {visto ? '✓ Vista (desmarcar)' : 'Marcar como vista'}
+          </button>
+        )}
       </div>
       {lesson.description && <p className="mt-4 whitespace-pre-line text-suave">{lesson.description}</p>}
       <p className="mt-4 text-sm text-suave">Clase {idx + 1} de {all.length} · {all.filter((l) => done.has(l.id)).length} vistas</p>

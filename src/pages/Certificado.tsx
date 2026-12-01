@@ -1,16 +1,25 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth, useEsDemo } from '../auth/AuthProvider'
 import { Cargando, ErrorBox, ProgressBar, Regresar } from '../components/Layout'
 import { lessonsOf } from '../lib/data'
 import { supabase } from '../lib/supabase'
 import { useCursos } from '../lib/useCursos'
 import { Encabezado } from '../components/Decoracion'
+import { Bloqueado } from '../components/VistaPrevia'
 
 export default function Certificado() {
   const { profile, refreshProfile } = useAuth()
   const { courses, done, error } = useCursos()
   const [nombre, setNombre] = useState(profile?.full_name ?? '')
+  const demo = useEsDemo()
+  if (demo) return (
+    <div className="mx-auto max-w-3xl">
+      <div><Regresar /></div>
+      <Encabezado etiqueta="Reconocimiento" titulo="Tu certificado" />
+      <Bloqueado texto="Al comprar el curso y completar todas las clases, descargas un certificado con tu nombre." />
+    </div>
+  )
   if (error) return <ErrorBox error={error} />
   if (!courses) return <Cargando />
 

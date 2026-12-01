@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Regresar } from '../components/Layout'
 import { useDialogos } from '../components/Dialogos'
 import { Encabezado } from '../components/Decoracion'
+import { useEsDemo } from '../auth/AuthProvider'
+import { Bloqueado } from '../components/VistaPrevia'
 
 type Fila = { nombre: string; precio: string; piezas: string; usadas: string }
 type Estado = {
@@ -56,6 +58,7 @@ function Numero({ id, valor, onChange, placeholder, prefijo, sufijo, label }: {
 
 export default function Calculadora() {
   const dlg = useDialogos()
+  const demo = useEsDemo()
   const [s, setS] = useState<Estado>(() => {
     try { const g = localStorage.getItem(CLAVE); if (g) return { ...INICIAL, ...JSON.parse(g) } } catch { /* sin memoria del navegador */ }
     return INICIAL
@@ -76,6 +79,14 @@ export default function Calculadora() {
     const ok = await dlg.confirmar({ titulo: 'Empezar de nuevo', mensaje: 'Se borrarán todos los números que escribiste.', textoAceptar: 'Borrar todo', peligro: true })
     if (ok) setS(INICIAL)
   }
+
+  if (demo) return (
+    <div>
+      <div><Regresar /></div>
+      <Encabezado etiqueta="Herramienta" titulo="Calculadora de costos" texto="Calcula cuánto te cuesta hacer un rosario y a qué precio venderlo." />
+      <Bloqueado texto="Calcula en pesos el costo de tus cuentas, perlas, piedras, crucifijos, medallas, hilo y empaque, tu tiempo y tu pago por hora, y obtén el precio sugerido de venta." />
+    </div>
+  )
 
   return (
     <div>

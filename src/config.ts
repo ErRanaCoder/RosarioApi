@@ -23,22 +23,19 @@ export const VENTA = {
   descripcionPrecio: 'Pago único · acceso de por vida',
 }
 
-// Datos para la página "Cómo hacer tu pago" (/pago).
-// Si un dato está vacío (''), la página muestra un botón para pedirlo por WhatsApp.
+// Vista previa (claves temporales): cada cuántos minutos aparece el aviso para comprar
+export const VISTA_PREVIA = {
+  avisoCadaMinutos: 5,
+}
+
+// Formas de pago de la página "Cómo hacer tu pago" (/pago).
+// Cada botón abre el WhatsApp del negocio con este mensaje ya escrito.
 export const PAGO = {
-  transferencia: {
-    banco: '',
-    titular: '',
-    clabe: '', // 18 dígitos
-    cuenta: '',
-  },
-  oxxo: {
-    tarjeta: '', // número de tarjeta de débito para depósito en OXXO (16 dígitos)
-    banco: '',
-    titular: '',
-  },
-  // Link de pago seguro con tarjeta (Mercado Pago o Stripe). Vacío = se pide por WhatsApp.
-  linkTarjeta: '',
+  transferencia: 'Hola, quiero inscribirme al curso Rosarios con Propósito y pagar por transferencia. ¿Me compartes los datos de la cuenta, por favor?',
+  oxxo: 'Hola, quiero inscribirme al curso Rosarios con Propósito y pagar con depósito en OXXO. ¿Me compartes el número de tarjeta, por favor?',
+  comprobante: 'Hola, ya hice mi pago del curso Rosarios con Propósito. Te envío mi comprobante.',
+  // Mensaje del aviso que sale al terminar la vista previa
+  vistaPrevia: 'Hola, vi la vista previa del curso Rosarios con Propósito y quiero comprarlo para desbloquear todo el contenido. ¿Cómo hago mi pago?',
 }
 
 export const CONTACTO = {

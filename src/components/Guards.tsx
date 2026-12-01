@@ -21,13 +21,14 @@ function ErrorPerfil() {
 }
 
 export function RequireAccess() {
-  const { session, profile, loading, profileError } = useAuth()
+  const { session, profile, loading, profileError, acceso } = useAuth()
   const loc = useLocation()
   if (loading) return <Cargando />
   if (!session) return <Navigate to="/entrar" state={{ from: loc.pathname }} replace />
   if (!profile) return profileError ? <ErrorPerfil /> : <Cargando />
   // "Mi perfil" se puede ver siempre; el contenido solo con acceso
-  if (!canSeeContent(profile) && loc.pathname !== '/app/perfil') return (
+  const puede = acceso ? acceso !== 'ninguno' : canSeeContent(profile)
+  if (!puede && loc.pathname !== '/app/perfil') return (
       <>
         <header className="border-b border-linea bg-crema"><div className="mx-auto max-w-6xl px-4 py-3"><Logo /></div></header>
         <main className="px-4"><SinAcceso /></main>

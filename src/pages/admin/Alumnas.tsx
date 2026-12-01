@@ -40,7 +40,7 @@ export default function Alumnas() {
       const ok = await dlg.confirmar({ titulo: 'Quitar acceso', mensaje: <>¿Quitar el acceso a <b>{p.full_name || 'esta alumna'}</b>? Su avance se conserva y puede volver a entrar si le das una clave activa.</>, textoAceptar: 'Quitar acceso', peligro: true })
       if (!ok) return
     }
-    const { error } = await supabase.from('profiles').update({ has_access: !p.has_access }).eq('id', p.id)
+    const { error } = await supabase.from('profiles').update(p.has_access ? { has_access: false } : { has_access: true, demo: false }).eq('id', p.id)
     if (error) { setError(error); return }
     dlg.notificar(p.has_access ? 'Acceso quitado' : 'Acceso activado')
     cargar()
@@ -90,12 +90,12 @@ export default function Alumnas() {
               <tbody>
                 {filtradas.map((p) => (
                   <tr key={p.id} className="border-t border-linea">
-                    <td className="px-5 py-3">{p.full_name || '—'}</td>
+                    <td className="px-5 py-3">{p.full_name || '—'}{p.demo && !p.has_access && <span className="ml-2 rounded-full bg-noche px-2 py-0.5 text-[11px] font-semibold text-dorado">Vista previa</span>}</td>
                     <td className="px-5 py-3 text-suave">{p.key_id ? <span className="font-mono">{claveDe.get(p.key_id)?.clave ?? 'clave eliminada'}</span> : p.email || '—'}</td>
                     <td className="px-5 py-3">{totalLessons ? Math.round(((progress[p.id] ?? 0) / totalLessons) * 100) : 0}%</td>
                     <td className="px-5 py-3">
                       <button onClick={() => cambiarAcceso(p)} className={`rounded-full px-3 py-1 text-xs font-semibold ${p.has_access ? 'bg-marca-claro text-marca' : 'bg-linea text-suave'}`}>
-                        {p.has_access ? '✓ Activo · quitar' : 'Sin acceso · activar'}
+                        {p.has_access ? '✓ Activo · quitar' : p.demo ? 'Vista previa · dar curso completo' : 'Sin acceso · activar'}
                       </button>
                     </td>
                     <td className="px-5 py-3">

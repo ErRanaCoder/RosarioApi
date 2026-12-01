@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth, useEsDemo } from '../auth/AuthProvider'
 import { Cargando, ErrorBox, ProgressBar, Regresar } from '../components/Layout'
 import { useDialogos } from '../components/Dialogos'
 import { loadChallenges } from '../lib/data'
@@ -7,11 +7,13 @@ import { supabase } from '../lib/supabase'
 import { borrarFoto, guardarFoto, leerFotos, reducirFoto } from '../lib/fotosLocales'
 import type { Challenge } from '../lib/types'
 import { Encabezado } from '../components/Decoracion'
+import { BotonBloqueado } from '../components/VistaPrevia'
 
 export default function Retos() {
   const { session } = useAuth()
   const userId = session!.user.id
   const dlg = useDialogos()
+  const demo = useEsDemo()
   const [items, setItems] = useState<Challenge[] | null>(null)
   const [done, setDone] = useState<Set<string>>(new Set())
   const [fotos, setFotos] = useState<Record<string, Blob>>({})
@@ -108,6 +110,12 @@ export default function Retos() {
                 <p className="font-titulo mt-1 text-xl font-semibold">{c.title}</p>
                 {c.description && <p className="mt-1 text-sm whitespace-pre-line text-suave">{c.description}</p>}
 
+                {demo ? (
+                  <div className="mt-4 flex flex-1 flex-col justify-end">
+                    <p className="mb-2 text-xs text-suave">Sube tu foto y completa retos al comprar el curso.</p>
+                    <BotonBloqueado texto="Disponible al comprar" className="w-full" />
+                  </div>
+                ) : (<>
                 <div className="mt-4 flex-1">
                   {foto ? (
                     <div className="overflow-hidden rounded-xl border border-linea">
@@ -136,6 +144,7 @@ export default function Retos() {
                     {foto ? '¡Lo completé!' : 'Sube tu foto para completarlo'}
                   </button>
                 )}
+                </>)}
               </div>
             </div>
           )
