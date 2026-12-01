@@ -7,6 +7,7 @@ type AuthState = {
   session: Session | null
   profile: Profile | null
   loading: boolean
+  profileError: string | null
   refreshProfile: () => Promise<void>
   signOut: () => Promise<void>
 }
@@ -17,13 +18,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
+  const [profileError, setProfileError] = useState<string | null>(null)
 
   const fetchProfile = useCallback(async (s: Session | null) => {
     if (!s) {
       setProfile(null)
+      setProfileError(null)
       return
     }
-    const { data } = await supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle()
+    let { data, error } = await supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle()
+    // Si la cuenta se creó antes que la base de datos, se crea su perfil en ese momento
+    if (!error && !data) {
+      const r = await supabase.rpc('ensure_profile')
+      if (r.error) error = r.error
+      else ({ data, error } = await supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle())
+    }
+    if (error) console.error('Error al cargar el perfil', error)
+    setProfileError(error ? `${error.message}${'code' in error && error.code ? ` (${error.code})` : ''}` : data ? null : 'No se encontró el perfil de esta cuenta.')
     setProfile((data as Profile) ?? null)
   }, [])
 
@@ -45,10 +56,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session,
     profile,
     loading,
+    profileError,
     refreshProfile: () => fetchProfile(session),
     signOut: async () => {
       await supabase.auth.signOut()
       setProfile(null)
+      setProfileError(null)
     },
   }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

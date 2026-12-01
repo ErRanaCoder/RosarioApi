@@ -3,12 +3,29 @@ import { canSeeContent, isAdmin, useAuth } from '../auth/AuthProvider'
 import { Cargando, Logo } from './Layout'
 import SinAcceso from '../pages/SinAcceso'
 
+function ErrorPerfil() {
+  const { profileError, refreshProfile, signOut } = useAuth()
+  return (
+    <main className="mx-auto max-w-md px-4 py-14">
+      <div className="tarjeta p-8 text-center">
+        <h1 className="text-3xl font-semibold">No pudimos cargar tu cuenta</h1>
+        <p className="mt-3 text-sm text-suave">Intenta de nuevo en un momento. Si sigue pasando, envíanos este mensaje:</p>
+        <p className="mt-3 rounded-lg bg-crema p-3 font-mono text-xs break-words">{profileError}</p>
+        <div className="mt-6 flex flex-col gap-3">
+          <button className="btn-primario" onClick={refreshProfile}>Reintentar</button>
+          <button className="btn-secundario" onClick={signOut}>Cerrar sesión</button>
+        </div>
+      </div>
+    </main>
+  )
+}
+
 export function RequireAccess() {
-  const { session, profile, loading } = useAuth()
+  const { session, profile, loading, profileError } = useAuth()
   const loc = useLocation()
   if (loading) return <Cargando />
   if (!session) return <Navigate to="/entrar" state={{ from: loc.pathname }} replace />
-  if (!profile) return <Cargando />
+  if (!profile) return profileError ? <ErrorPerfil /> : <Cargando />
   // "Mi perfil" se puede ver siempre; el contenido solo con acceso
   if (!canSeeContent(profile) && loc.pathname !== '/app/perfil') return (
       <>

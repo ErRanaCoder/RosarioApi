@@ -242,3 +242,26 @@ create policy "pdfs admin edita" on storage.objects for update
 drop policy if exists "pdfs admin borra" on storage.objects;
 create policy "pdfs admin borra" on storage.objects for delete
   using (bucket_id = 'pdfs' and public.is_admin());
+
+-- ---------- Permisos (ver también fix-permisos.sql) ----------
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant insert on public.contact_messages to anon;
+grant execute on all functions in schema public to anon, authenticated;
+
+-- Crea el perfil de la usuaria actual si no existe (cuentas creadas antes que la base de datos)
+create or replace function public.ensure_profile() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into profiles (id, email, full_name, has_access)
+  select u.id, lower(u.email), nullif(trim(u.raw_user_meta_data->>'full_name'), ''),
+         exists (select 1 from allowed_emails a where a.email = lower(u.email))
+  from auth.users u where u.id = auth.uid()
+  on conflict (id) do nothing;
+end;
+$$;
+revoke execute on function public.ensure_profile() from anon;
+grant execute on function public.ensure_profile() to authenticated;
+
+-- Que PostgREST vea los cambios de inmediato
+notify pgrst, 'reload schema';
