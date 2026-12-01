@@ -1,11 +1,21 @@
 // Datos de tu marca. Cambia aquí el nombre, contacto, redes y precio:
 // se actualizan en toda la app sin tocar nada más.
 export const BRAND = {
-  nombre: 'Taller de Rosarios',
+  nombre: 'Rosarios con Propósito',
   lema: 'Aprende a crear rosarios hechos con el corazón',
-  instructora: 'Tu nombre',
-  // Pon aquí la ruta de tu logo o firma cuando los tengas (por ejemplo '/logo.png' dentro de /public)
-  logo: '/favicon.svg',
+  instructora: 'Mikaela',
+  // Logo (archivo dentro de /public)
+  logo: '/logo.webp',
+}
+
+// Imágenes de las 4 secciones (Clases, Guías, Retos, Certificado).
+// Guarda cada imagen dentro de /public/secciones/ y escribe aquí su ruta, por ejemplo '/secciones/clases.jpg'.
+// Mientras esté vacía ('') se muestra un recuadro de espacio para la imagen.
+export const IMAGENES_SECCIONES = {
+  clases: '',
+  guias: '',
+  retos: '',
+  certificado: '',
 }
 
 export const VENTA = {
@@ -16,15 +26,12 @@ export const VENTA = {
 }
 
 export const CONTACTO = {
-  whatsapp: '520000000000', // número con lada de país, sin + ni espacios
-  correo: 'contacto@tudominio.com',
+  whatsapp: '522298690671', // número con lada de país, sin + ni espacios
+  correo: 'rebolledokar28@gmail.com',
 }
 
 export const REDES: { nombre: string; url: string }[] = [
-  { nombre: 'Instagram', url: 'https://instagram.com/' },
-  { nombre: 'Facebook', url: 'https://facebook.com/' },
-  { nombre: 'TikTok', url: 'https://tiktok.com/' },
-  { nombre: 'YouTube', url: 'https://youtube.com/' },
+  { nombre: 'Facebook · Ángeles en tu Camino', url: 'https://www.facebook.com/people/%C3%81ngeles-en-tu-camino/61572339435150/' },
 ]
 
 export const whatsappLink = (texto = '') =>

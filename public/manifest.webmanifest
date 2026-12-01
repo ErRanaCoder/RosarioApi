@@ -1,9 +1,12 @@
 {
-  "name": "Taller de Rosarios",
+  "name": "Rosarios con Propósito",
   "short_name": "Rosarios",
   "start_url": "/app",
   "display": "standalone",
-  "background_color": "#fbf7f1",
-  "theme_color": "#7a2e46",
-  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "background_color": "#fdfbf7",
+  "theme_color": "#fdfbf7",
+  "icons": [
+    { "src": "/logo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
 }

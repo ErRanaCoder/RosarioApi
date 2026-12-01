@@ -22,7 +22,7 @@ export default function Certificado() {
     }
     // El generador de PDF se carga solo cuando se necesita
     const { descargarCertificado } = await import('../lib/certificado')
-    descargarCertificado(limpio, curso, new Date())
+    await descargarCertificado(limpio, curso, new Date())
   }
 
   return (

@@ -14,36 +14,36 @@ export function Logo({ a, texto }: { a?: string; texto?: string }) {
   const { session } = useAuth()
   return (
     <Link to={a ?? (session ? '/app' : '/')} className="flex items-center gap-2">
-      <img src={BRAND.logo} alt="" className="h-8 w-8" />
+      <img src={BRAND.logo} alt="" className="h-9 w-9 rounded-full" />
       <span className="font-titulo text-xl font-semibold text-tinta">{texto ?? BRAND.nombre}</span>
     </Link>
   )
 }
 
-export function Footer() {
+export function Footer({ conMenu = false }: { conMenu?: boolean }) {
   return (
-    <footer className="mt-16 border-t border-linea bg-papel pb-24 md:pb-0">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 md:flex-row md:justify-between">
-        <div>
+    <footer className={`mt-16 border-t border-linea bg-papel ${conMenu ? 'pb-20 md:pb-0' : ''}`}>
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-center sm:grid-cols-3 sm:text-left">
+        <div className="flex flex-col items-center sm:items-start">
           <Logo a="/" texto="Página principal" />
-          <p className="mt-2 max-w-sm text-sm text-suave">{BRAND.lema}</p>
+          <p className="mt-2 max-w-xs text-sm text-suave">{BRAND.lema}</p>
         </div>
         <div className="text-sm">
           <p className="font-semibold">Contacto</p>
           <a className="mt-2 block text-suave hover:text-marca" href={whatsappLink('Hola, tengo una pregunta sobre el curso')} target="_blank" rel="noreferrer">WhatsApp</a>
-          <a className="block text-suave hover:text-marca" href={`mailto:${CONTACTO.correo}`}>{CONTACTO.correo}</a>
+          <a className="block break-all text-suave hover:text-marca" href={`mailto:${CONTACTO.correo}`}>{CONTACTO.correo}</a>
           <Link className="block text-suave hover:text-marca" to="/contacto">Escríbenos</Link>
         </div>
         <div className="text-sm">
           <p className="font-semibold">Síguenos</p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap justify-center gap-2 sm:justify-start">
             {REDES.map((r) => (
               <a key={r.nombre} href={r.url} target="_blank" rel="noreferrer" className="chip hover:bg-marca hover:text-white">{r.nombre}</a>
             ))}
           </div>
         </div>
       </div>
-      <p className="pb-6 text-center text-xs text-suave">© {new Date().getFullYear()} {BRAND.nombre}</p>
+      <p className="border-t border-linea py-5 text-center text-xs text-suave">© {new Date().getFullYear()} {BRAND.nombre}</p>
     </footer>
   )
 }
@@ -51,7 +51,7 @@ export function Footer() {
 export function PublicLayout() {
   const { session } = useAuth()
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 border-b border-linea bg-crema/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Logo />
@@ -61,9 +61,11 @@ export function PublicLayout() {
           </nav>
         </div>
       </header>
-      <Outlet />
+      <div className="flex-1">
+        <Outlet />
+      </div>
       <Footer />
-    </>
+    </div>
   )
 }
 
@@ -72,7 +74,7 @@ export function AppLayout() {
   const navigate = useNavigate()
   const items = isAdmin(profile) ? [...navApp, { to: '/admin', label: 'Admin', icon: '⚙' }] : navApp
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 border-b border-linea bg-crema/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Logo />
@@ -89,12 +91,12 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />
       </main>
-      <Footer />
+      <Footer conMenu />
       {/* Menú inferior tipo app en el celular */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid border-t border-linea bg-papel md:hidden" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid border-t border-linea bg-papel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
         {items.map((i) => (
           <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `flex flex-col items-center py-2 text-[11px] ${isActive ? 'font-semibold text-marca' : 'text-suave'}`}>
             <span className="text-lg leading-none">{i.icon}</span>
@@ -102,7 +104,7 @@ export function AppLayout() {
           </NavLink>
         ))}
       </nav>
-    </>
+    </div>
   )
 }
 

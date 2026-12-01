@@ -2,24 +2,33 @@ import { jsPDF } from 'jspdf'
 import { BRAND } from '../config'
 
 // Genera el certificado en PDF (horizontal) en el navegador de la alumna
-export function descargarCertificado(nombre: string, curso: string, fecha: Date) {
+async function logoComoDataUrl(): Promise<string | null> {
+  try {
+    const r = await fetch('/logo-192.png')
+    const b = await r.blob()
+    return await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = () => ok(null); fr.readAsDataURL(b) })
+  } catch { return null }
+}
+
+export async function descargarCertificado(nombre: string, curso: string, fecha: Date) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
   const W = 297, H = 210
-  const marca: [number, number, number] = [122, 46, 70]
-  const oro: [number, number, number] = [184, 137, 59]
+  const marca: [number, number, number] = [134, 103, 44]
+  const oro: [number, number, number] = [214, 188, 127]
+  const plata: [number, number, number] = [196, 201, 209]
 
-  doc.setFillColor(251, 247, 241)
+  doc.setFillColor(253, 251, 247)
   doc.rect(0, 0, W, H, 'F')
   doc.setDrawColor(...oro); doc.setLineWidth(1.2); doc.rect(10, 10, W - 20, H - 20)
-  doc.setDrawColor(...marca); doc.setLineWidth(0.4); doc.rect(14, 14, W - 28, H - 28)
+  doc.setDrawColor(...plata); doc.setLineWidth(0.5); doc.rect(14, 14, W - 28, H - 28)
 
-  // Cuentas decorativas
-  doc.setFillColor(...oro)
-  for (let i = 0; i < 9; i++) doc.circle(W / 2 - 24 + i * 6, 34, 1.3, 'F')
+  // Logo arriba al centro
+  const logo = await logoComoDataUrl()
+  if (logo) doc.addImage(logo, 'PNG', W / 2 - 11, 18, 22, 22)
 
   doc.setTextColor(...marca)
   doc.setFont('times', 'bold'); doc.setFontSize(36)
-  doc.text('Reconocimiento', W / 2, 54, { align: 'center' })
+  doc.text('Reconocimiento', W / 2, 55, { align: 'center' })
 
   doc.setTextColor(90, 80, 84)
   doc.setFont('times', 'normal'); doc.setFontSize(14)

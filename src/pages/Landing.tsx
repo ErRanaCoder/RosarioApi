@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BRAND, VENTA, whatsappLink } from '../config'
+import { BRAND, IMAGENES_SECCIONES, VENTA, whatsappLink } from '../config'
+import { ImagenSeccion } from '../components/Decoracion'
 import { supabase } from '../lib/supabase'
 
 type Resumen = { course_id: string; title: string; description: string | null; modules: string[]; lessons: number }
 
 const incluye = [
-  { t: 'Clases en video paso a paso', d: 'Desde tu primer rosario hasta diseños especiales, ordenadas por nivel.' },
-  { t: 'Guías y bonos en PDF', d: 'Materiales, técnicas, combinaciones de colores y más, para leer o descargar.' },
-  { t: 'Retos para practicar', d: 'Pon en práctica lo aprendido y sigue tu avance.' },
-  { t: 'Certificado con tu nombre', d: 'Al completar todas las clases descargas tu reconocimiento.' },
+  { t: 'Clases en video paso a paso', d: 'Desde tu primer rosario hasta diseños especiales, ordenadas por nivel.', img: IMAGENES_SECCIONES.clases },
+  { t: 'Guías y bonos en PDF', d: 'Materiales, técnicas, combinaciones de colores y más, para leer o descargar.', img: IMAGENES_SECCIONES.guias },
+  { t: 'Retos para practicar', d: 'Pon en práctica lo aprendido y sigue tu avance.', img: IMAGENES_SECCIONES.retos },
+  { t: 'Certificado con tu nombre', d: 'Al completar todas las clases descargas tu reconocimiento.', img: IMAGENES_SECCIONES.certificado },
 ]
 
 const faqs = [
@@ -41,10 +42,10 @@ export default function Landing() {
             <Link to="/entrar" className="btn-secundario px-7 py-3 text-base">Ya tengo cuenta</Link>
           </div>
         </div>
-        <div className="tarjeta relative overflow-hidden bg-marca-claro p-10">
-          <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-oro-claro" />
+        <div className="tarjeta relative overflow-hidden bg-linear-to-br from-oro-claro via-white to-plata-claro p-10">
+          <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-oro/25 blur-2xl" />
           <div className="relative">
-            <img src={BRAND.logo} alt="" className="h-24 w-24" />
+            <img src={BRAND.logo} alt="" className="h-36 w-36 rounded-full shadow-[0_0_40px_rgba(214,188,127,0.55)]" />
             <p className="font-titulo mt-6 text-3xl font-semibold">{BRAND.nombre}</p>
             <p className="mt-2 text-suave">Con {BRAND.instructora}</p>
           </div>
@@ -55,9 +56,10 @@ export default function Landing() {
         <h2 className="text-center text-3xl font-semibold md:text-4xl">Lo que incluye</h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {incluye.map((i) => (
-            <div key={i.t} className="tarjeta p-6">
-              <p className="font-titulo text-xl font-semibold">{i.t}</p>
-              <p className="mt-2 text-sm text-suave">{i.d}</p>
+            <div key={i.t} className="tarjeta p-3 pb-6">
+              <ImagenSeccion src={i.img} alt={i.t} />
+              <p className="mt-4 px-3 font-titulo text-xl font-semibold">{i.t}</p>
+              <p className="mt-2 px-3 text-sm text-suave">{i.d}</p>
             </div>
           ))}
         </div>
