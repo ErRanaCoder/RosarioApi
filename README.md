@@ -79,7 +79,7 @@ Para quitar el acceso a alguien, pulsa "Activo · quitar".
 
 ## Para programadores
 ```bash
-cp .env.example .env   # pon tus datos de Supabase
+# Los datos públicos de Supabase están en .env.production
 npm install
 npm run dev            # http://localhost:5173
 npm run build          # genera dist/
