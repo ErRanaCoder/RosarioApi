@@ -4,7 +4,7 @@ import { lessonsOf } from '../lib/data'
 import { useCursos } from '../lib/useCursos'
 import { youtubeEmbed } from '../lib/youtube'
 import { useEsDemo } from '../auth/AuthProvider'
-import { Bloqueado } from '../components/VistaPrevia'
+import { Bloqueado, MiniaturaBloqueada } from '../components/VistaPrevia'
 
 export default function Clase() {
   const { id } = useParams()
@@ -23,9 +23,12 @@ export default function Clase() {
   const embed = youtubeEmbed(lesson.youtube_url)
   const visto = done.has(lesson.id)
   if (lesson.bloqueada) return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-4xl">
       <div className="flex flex-wrap gap-2"><Regresar to="/app/clases" label="Todas las clases" /></div>
-      <p className="mt-4 text-sm text-suave">{mod?.title} · Clase {idx + 1} de {all.length}</p>
+      <Link to="/app/desbloquear" className="relative mt-3 block aspect-video overflow-hidden rounded-2xl shadow-sm" aria-label="Desbloquear esta clase">
+        <MiniaturaBloqueada leccionId={lesson.id} grande />
+      </Link>
+      <p className="mt-6 text-sm text-suave">{mod?.title} · Clase {idx + 1} de {all.length}</p>
       <h1 className="mt-1 mb-6 text-3xl font-semibold">{lesson.title}</h1>
       <Bloqueado titulo="Esta clase es parte del curso completo" texto="En la vista previa puedes ver las clases de muestra. Compra el curso para ver todas las clases en video." />
     </div>

@@ -179,4 +179,9 @@ begin
 end;
 $$;
 
+-- Las guías (PDF) también se pueden leer y descargar en la vista previa
+drop policy if exists "pdfs leer con acceso" on storage.objects;
+create policy "pdfs leer con acceso" on storage.objects for select
+  using (bucket_id = 'pdfs' and (public.has_access() or public.es_demo()));
+
 notify pgrst, 'reload schema';

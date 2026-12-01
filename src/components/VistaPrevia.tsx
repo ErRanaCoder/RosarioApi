@@ -94,3 +94,25 @@ export function TemporizadorVistaPrevia() {
     </div>
   )
 }
+
+// Miniatura difuminada de una clase bloqueada, con candado encima.
+// La imagen llega desde nuestro propio servidor (/api/miniatura), así el enlace del video no se revela.
+// Si no está disponible, se usa una imagen decorativa difuminada.
+export function MiniaturaBloqueada({ leccionId, grande = false }: { leccionId: string; grande?: boolean }) {
+  const [fallo, setFallo] = useState(false)
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-noche">
+      {fallo ? (
+        <div className="absolute inset-0 scale-125 bg-[url('/logo.webp')] bg-cover bg-center opacity-80 blur-lg" aria-hidden="true" />
+      ) : (
+        <img src={`/api/miniatura/${leccionId}`} alt="" loading="lazy" onError={() => setFallo(true)} className="absolute inset-0 h-full w-full scale-110 object-cover blur-md" />
+      )}
+      <div className="absolute inset-0 bg-linear-to-t from-noche/70 via-noche/25 to-noche/10" />
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className={`flex items-center gap-2 rounded-full border border-white/30 bg-noche/55 font-semibold text-white shadow-lg backdrop-blur-md ${grande ? 'px-6 py-3 text-base' : 'px-3.5 py-1.5 text-xs'}`}>
+          <span aria-hidden="true">🔒</span> Disponible al comprar
+        </span>
+      </div>
+    </div>
+  )
+}

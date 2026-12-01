@@ -1,6 +1,7 @@
 // Configuración para publicar en Cloudflare (Workers con archivos estáticos)
 {
   "name": "rosarioapi",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-30",
   "workers_dev": true,
   // Dominio propio: Cloudflare lo conecta solo al publicar (con y sin www)
@@ -8,8 +9,13 @@
     { "pattern": "angelesentucamino.app", "custom_domain": true },
     { "pattern": "www.angelesentucamino.app", "custom_domain": true }
   ],
+  // Dato público. La llave secreta va en Cloudflare > Settings > Variables and Secrets
+  "vars": { "SUPABASE_URL": "https://kztncjipotsswaojnjab.supabase.co" },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Solo /api/* pasa por el código; lo demás se sirve directo (gratis e ilimitado)
+    "run_worker_first": ["/api/*"]
   }
 }
