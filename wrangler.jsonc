@@ -3,6 +3,11 @@
   "name": "rosarioapi",
   "compatibility_date": "2026-11-30",
   "workers_dev": true,
+  // Dominio propio: Cloudflare lo conecta solo al publicar (con y sin www)
+  "routes": [
+    { "pattern": "angelesentucamino.app", "custom_domain": true },
+    { "pattern": "www.angelesentucamino.app", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
