@@ -1,0 +1,36 @@
+import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/AuthProvider'
+import { supabase } from '../lib/supabase'
+
+export default function Perfil() {
+  const { profile, refreshProfile, signOut } = useAuth()
+  const navigate = useNavigate()
+  const [nombre, setNombre] = useState(profile?.full_name ?? '')
+  const [password, setPassword] = useState('')
+  const [aviso, setAviso] = useState('')
+
+  async function guardar(e: FormEvent) {
+    e.preventDefault()
+    const { error } = await supabase.from('profiles').update({ full_name: nombre.trim() }).eq('id', profile!.id)
+    if (!error && password) await supabase.auth.updateUser({ password })
+    setAviso(error ? error.message : 'Cambios guardados.')
+    setPassword('')
+    refreshProfile()
+  }
+
+  return (
+    <div className="mx-auto max-w-lg">
+      <h1 className="text-4xl font-semibold">Mi perfil</h1>
+      <form onSubmit={guardar} className="tarjeta mt-6 space-y-4 p-6">
+        <div><label className="etiqueta">Correo</label><p className="text-sm text-suave">{profile?.email}</p></div>
+        <div><label className="etiqueta">Acceso al curso</label><p className="text-sm">{profile?.has_access || profile?.role === 'admin' ? '✓ Activo' : 'Pendiente de activar'}</p></div>
+        <div><label className="etiqueta" htmlFor="nombre">Nombre completo (aparece en tu certificado)</label><input id="nombre" className="campo" value={nombre} onChange={(e) => setNombre(e.target.value)} /></div>
+        <div><label className="etiqueta" htmlFor="pw">Nueva contraseña (opcional)</label><input id="pw" type="password" minLength={6} className="campo" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+        <button className="btn-primario w-full">Guardar</button>
+        {aviso && <p className="text-sm text-marca">{aviso}</p>}
+      </form>
+      <button className="btn-secundario mt-4 w-full" onClick={async () => { await signOut(); navigate('/') }}>Cerrar sesión</button>
+    </div>
+  )
+}

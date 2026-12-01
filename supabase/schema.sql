@@ -1,0 +1,244 @@
+-- =====================================================================
+-- Base de datos de la app de rosarios
+-- Cómo usarlo: en Supabase abre "SQL Editor", pega TODO este archivo y
+-- pulsa "Run". Se puede volver a ejecutar sin perder datos.
+-- =====================================================================
+
+create extension if not exists pgcrypto;
+
+-- ---------- Tablas ----------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text not null,
+  full_name text,
+  role text not null default 'alumna' check (role in ('alumna', 'admin')),
+  has_access boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- Correos de clientas que ya pagaron (los agrega la admin desde el panel)
+create table if not exists public.allowed_emails (
+  email text primary key,
+  note text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.courses (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text,
+  image_url text,
+  position int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.modules (
+  id uuid primary key default gen_random_uuid(),
+  course_id uuid not null references public.courses(id) on delete cascade,
+  title text not null,
+  position int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.lessons (
+  id uuid primary key default gen_random_uuid(),
+  module_id uuid not null references public.modules(id) on delete cascade,
+  title text not null,
+  description text,
+  level text not null default 'Principiante' check (level in ('Principiante', 'Intermedio', 'Avanzado')),
+  youtube_url text not null,
+  position int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.resources (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text,
+  file_path text not null,
+  position int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.challenges (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text,
+  image_url text,
+  position int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.lesson_progress (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  lesson_id uuid not null references public.lessons(id) on delete cascade,
+  completed_at timestamptz not null default now(),
+  primary key (user_id, lesson_id)
+);
+
+create table if not exists public.challenge_progress (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  challenge_id uuid not null references public.challenges(id) on delete cascade,
+  completed_at timestamptz not null default now(),
+  primary key (user_id, challenge_id)
+);
+
+create table if not exists public.contact_messages (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) <= 200),
+  email text not null check (char_length(email) <= 320),
+  message text not null check (char_length(message) <= 2000),
+  created_at timestamptz not null default now()
+);
+
+-- ---------- Funciones de permisos ----------
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from profiles where id = auth.uid() and role = 'admin');
+$$;
+
+create or replace function public.has_access() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from profiles where id = auth.uid() and (has_access or role = 'admin'));
+$$;
+
+-- Al registrarse: crea su perfil y le da acceso si su correo ya está en la lista de pagos
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into profiles (id, email, full_name, has_access)
+  values (
+    new.id,
+    lower(new.email),
+    nullif(trim(new.raw_user_meta_data->>'full_name'), ''),
+    exists (select 1 from allowed_emails where email = lower(new.email))
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Al agregar o quitar un correo de la lista, se activa o desactiva su acceso
+create or replace function public.sync_access() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    new.email := lower(trim(new.email));
+    update profiles set has_access = true where email = new.email;
+    return new;
+  else
+    update profiles set has_access = false where email = old.email;
+    return old;
+  end if;
+end;
+$$;
+
+drop trigger if exists allowed_emails_insert on public.allowed_emails;
+create trigger allowed_emails_insert before insert on public.allowed_emails
+  for each row execute function public.sync_access();
+drop trigger if exists allowed_emails_delete on public.allowed_emails;
+create trigger allowed_emails_delete after delete on public.allowed_emails
+  for each row execute function public.sync_access();
+
+-- Una alumna puede cambiar su nombre, pero no su rol, su acceso ni su correo
+create or replace function public.protect_profile() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and not is_admin() then
+    new.role := old.role;
+    new.has_access := old.has_access;
+    new.email := old.email;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists protect_profile on public.profiles;
+create trigger protect_profile before update on public.profiles
+  for each row execute function public.protect_profile();
+
+-- Resumen público del temario para la página de venta (sin links de video)
+create or replace function public.course_summary()
+returns table (course_id uuid, title text, description text, modules text[], lessons int)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.title, c.description,
+    coalesce((select array_agg(m.title order by m.position) from modules m where m.course_id = c.id), '{}'),
+    (select count(*)::int from lessons l join modules m on m.id = l.module_id where m.course_id = c.id)
+  from courses c order by c.position;
+$$;
+grant execute on function public.course_summary() to anon, authenticated;
+
+-- ---------- Seguridad por filas (RLS) ----------
+alter table public.profiles enable row level security;
+alter table public.allowed_emails enable row level security;
+alter table public.courses enable row level security;
+alter table public.modules enable row level security;
+alter table public.lessons enable row level security;
+alter table public.resources enable row level security;
+alter table public.challenges enable row level security;
+alter table public.lesson_progress enable row level security;
+alter table public.challenge_progress enable row level security;
+alter table public.contact_messages enable row level security;
+
+drop policy if exists "perfil propio o admin" on public.profiles;
+create policy "perfil propio o admin" on public.profiles for select using (id = auth.uid() or is_admin());
+drop policy if exists "editar perfil propio o admin" on public.profiles;
+create policy "editar perfil propio o admin" on public.profiles for update using (id = auth.uid() or is_admin());
+
+drop policy if exists "solo admin" on public.allowed_emails;
+create policy "solo admin" on public.allowed_emails for all using (is_admin()) with check (is_admin());
+
+-- Contenido del curso: lo leen quienes tienen acceso; solo la admin lo modifica
+do $$
+declare t text;
+begin
+  foreach t in array array['courses', 'modules', 'lessons', 'resources', 'challenges'] loop
+    execute format('drop policy if exists "leer con acceso" on public.%I', t);
+    execute format('create policy "leer con acceso" on public.%I for select using (has_access())', t);
+    execute format('drop policy if exists "admin modifica" on public.%I', t);
+    execute format('create policy "admin modifica" on public.%I for all using (is_admin()) with check (is_admin())', t);
+  end loop;
+end $$;
+
+-- Progreso: cada alumna ve y marca el suyo; la admin ve el de todas
+do $$
+declare t text;
+begin
+  foreach t in array array['lesson_progress', 'challenge_progress'] loop
+    execute format('drop policy if exists "ver progreso" on public.%I', t);
+    execute format('create policy "ver progreso" on public.%I for select using (user_id = auth.uid() or is_admin())', t);
+    execute format('drop policy if exists "marcar progreso" on public.%I', t);
+    execute format('create policy "marcar progreso" on public.%I for insert with check (user_id = auth.uid() and has_access())', t);
+    execute format('drop policy if exists "desmarcar progreso" on public.%I', t);
+    execute format('create policy "desmarcar progreso" on public.%I for delete using (user_id = auth.uid())', t);
+  end loop;
+end $$;
+
+drop policy if exists "cualquiera escribe" on public.contact_messages;
+create policy "cualquiera escribe" on public.contact_messages for insert to anon, authenticated with check (true);
+drop policy if exists "admin lee mensajes" on public.contact_messages;
+create policy "admin lee mensajes" on public.contact_messages for select using (is_admin());
+drop policy if exists "admin borra mensajes" on public.contact_messages;
+create policy "admin borra mensajes" on public.contact_messages for delete using (is_admin());
+
+-- ---------- Archivos PDF (almacenamiento privado) ----------
+insert into storage.buckets (id, name, public)
+values ('pdfs', 'pdfs', false)
+on conflict (id) do update set public = false;
+
+drop policy if exists "pdfs leer con acceso" on storage.objects;
+create policy "pdfs leer con acceso" on storage.objects for select
+  using (bucket_id = 'pdfs' and public.has_access());
+drop policy if exists "pdfs admin sube" on storage.objects;
+create policy "pdfs admin sube" on storage.objects for insert
+  with check (bucket_id = 'pdfs' and public.is_admin());
+drop policy if exists "pdfs admin edita" on storage.objects;
+create policy "pdfs admin edita" on storage.objects for update
+  using (bucket_id = 'pdfs' and public.is_admin());
+drop policy if exists "pdfs admin borra" on storage.objects;
+create policy "pdfs admin borra" on storage.objects for delete
+  using (bucket_id = 'pdfs' and public.is_admin());

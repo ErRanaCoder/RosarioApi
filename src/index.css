@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+/* Colores y tipografías de la marca: cámbialos aquí y se aplican en toda la app */
+@theme {
+  --color-crema: #fbf7f1;
+  --color-papel: #ffffff;
+  --color-tinta: #2b2226;
+  --color-suave: #6f6468;
+  --color-linea: #ebe2d8;
+  --color-marca: #7a2e46;
+  --color-marca-oscuro: #5e2135;
+  --color-marca-claro: #f6e9ed;
+  --color-oro: #b8893b;
+  --color-oro-claro: #f7eedd;
+  --font-titulo: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Nunito Sans", system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-crema);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3 { font-family: var(--font-titulo); }
+
+/* Clases reutilizables de la marca */
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50; }
+@utility btn-primario { @apply btn bg-marca text-white hover:bg-marca-oscuro; }
+@utility btn-secundario { @apply btn border border-linea bg-papel text-tinta hover:bg-marca-claro; }
+@utility tarjeta { @apply rounded-2xl border border-linea bg-papel shadow-sm; }
+@utility campo { @apply w-full rounded-xl border border-linea bg-papel px-4 py-2.5 text-sm outline-none focus:border-marca focus:ring-2 focus:ring-marca-claro; }
+@utility etiqueta { @apply mb-1 block text-sm font-semibold text-tinta; }
+@utility chip { @apply inline-block rounded-full bg-marca-claro px-2.5 py-0.5 text-xs font-semibold text-marca; }
