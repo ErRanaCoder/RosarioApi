@@ -13,6 +13,9 @@ import Contacto from './pages/Contacto'
 import Pago from './pages/Pago'
 import AccesoAdmin from './pages/AccesoAdmin'
 import Claves from './pages/admin/Claves'
+import Buscar from './pages/Buscar'
+import Calculadora from './pages/Calculadora'
+import Tienda from './pages/Tienda'
 import Inicio from './pages/Inicio'
 import Clases from './pages/Clases'
 import Clase from './pages/Clase'
@@ -50,6 +53,9 @@ createRoot(document.getElementById('root')!).render(
               <Route path="app/retos" element={<Retos />} />
               <Route path="app/certificado" element={<Certificado />} />
               <Route path="app/perfil" element={<Perfil />} />
+              <Route path="app/buscar" element={<Buscar />} />
+              <Route path="app/calculadora" element={<Calculadora />} />
+              <Route path="app/tienda" element={<Tienda />} />
               <Route element={<RequireAdmin />}>
                 <Route path="admin" element={<Admin />}>
                   <Route index element={<Alumnas />} />

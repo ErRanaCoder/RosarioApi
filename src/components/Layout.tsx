@@ -3,12 +3,31 @@ import { BRAND, CONTACTO, REDES, whatsappLink } from '../config'
 import { isAdmin, useAuth } from '../auth/AuthProvider'
 import { useSalir } from './Salir'
 
+// Íconos del menú (trazos sencillos)
+const ICONOS: Record<string, string> = {
+  inicio: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  clases: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M10 8.5v7l5.5-3.5z',
+  guias: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',
+  buscar: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-4.3-4.3',
+  calculadora: 'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M8 6h8v3H8z M8 13h.01 M12 13h.01 M16 13h.01 M8 17h.01 M12 17h.01 M16 17h.01',
+  tienda: 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z M3 6h18 M16 10a4 4 0 0 1-8 0',
+  admin: 'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6',
+}
+function Icono({ n }: { n: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICONOS[n]} />
+    </svg>
+  )
+}
+
 const navApp = [
-  { to: '/app', label: 'Inicio', icon: '⌂', end: true },
-  { to: '/app/clases', label: 'Clases', icon: '▶' },
-  { to: '/app/guias', label: 'Guías', icon: '❏' },
-  { to: '/app/retos', label: 'Retos', icon: '✦' },
-  { to: '/app/certificado', label: 'Certificado', icon: '✧' },
+  { to: '/app', label: 'Inicio', corto: 'Inicio', icon: 'inicio', end: true },
+  { to: '/app/clases', label: 'Clases', corto: 'Clases', icon: 'clases' },
+  { to: '/app/guias', label: 'Guías', corto: 'Guías', icon: 'guias' },
+  { to: '/app/buscar', label: 'Buscar', corto: 'Buscar', icon: 'buscar' },
+  { to: '/app/calculadora', label: 'Calculadora', corto: 'Calcular', icon: 'calculadora' },
+  { to: '/app/tienda', label: 'Tienda', corto: 'Tienda', icon: 'tienda' },
 ]
 
 export function Logo({ a, texto }: { a?: string; texto?: string }) {
@@ -23,7 +42,7 @@ export function Logo({ a, texto }: { a?: string; texto?: string }) {
 
 export function Footer({ conMenu = false }: { conMenu?: boolean }) {
   return (
-    <footer className={`mt-16 border-t border-linea bg-papel ${conMenu ? 'pb-20 md:pb-0' : ''}`}>
+    <footer className={`mt-16 border-t border-linea bg-papel ${conMenu ? 'pb-20 lg:pb-0' : ''}`}>
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-center sm:grid-cols-3 sm:text-left">
         <div className="flex flex-col items-center sm:items-start">
           <Logo a="/" texto="Página principal" />
@@ -74,13 +93,13 @@ export function AppLayout() {
   const { profile } = useAuth()
   const salir = useSalir()
   const navigate = useNavigate()
-  const items = isAdmin(profile) ? [...navApp, { to: '/admin', label: 'Admin', icon: '⚙' }] : navApp
+  const items = isAdmin(profile) ? [...navApp, { to: '/admin', label: 'Admin', corto: 'Admin', icon: 'admin' }] : navApp
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 border-b border-linea bg-crema/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Logo />
-          <nav className="hidden items-center gap-1 text-sm md:flex">
+          <nav className="hidden items-center gap-1 text-sm lg:flex">
             {items.map((i) => (
               <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `rounded-full px-3 py-2 ${isActive ? 'bg-marca-claro font-semibold text-marca' : 'text-suave hover:text-marca'}`}>
                 {i.label}
@@ -98,11 +117,11 @@ export function AppLayout() {
       </main>
       <Footer conMenu />
       {/* Menú inferior tipo app en el celular */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid border-t border-linea bg-papel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid border-t border-linea bg-papel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
         {items.map((i) => (
-          <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `flex flex-col items-center py-2 text-[11px] ${isActive ? 'font-semibold text-marca' : 'text-suave'}`}>
-            <span className="text-lg leading-none">{i.icon}</span>
-            {i.label}
+          <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[10.5px] ${isActive ? 'font-semibold text-marca' : 'text-suave'}`}>
+            <Icono n={i.icon} />
+            {i.corto}
           </NavLink>
         ))}
       </nav>
