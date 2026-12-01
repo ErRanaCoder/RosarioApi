@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
+import { Regresar } from '../components/Layout'
 
 export default function Perfil() {
   const { profile, refreshProfile, signOut } = useAuth()
@@ -21,6 +22,7 @@ export default function Perfil() {
 
   return (
     <div className="mx-auto max-w-lg">
+      <div><Regresar /></div>
       <h1 className="text-4xl font-semibold">Mi perfil</h1>
       <form onSubmit={guardar} className="tarjeta mt-6 space-y-4 p-6">
         <div><label className="etiqueta">Correo</label><p className="text-sm text-suave">{profile?.email}</p></div>

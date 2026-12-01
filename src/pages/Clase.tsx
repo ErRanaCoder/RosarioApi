@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { Cargando, ErrorBox } from '../components/Layout'
+import { Cargando, ErrorBox, Regresar } from '../components/Layout'
 import { lessonsOf } from '../lib/data'
 import { useCursos } from '../lib/useCursos'
 import { youtubeEmbed } from '../lib/youtube'
@@ -22,7 +22,7 @@ export default function Clase() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Link to="/app/clases" className="text-sm text-suave hover:text-marca">← Todas las clases</Link>
+      <div className="flex flex-wrap gap-2"><Regresar to="/app/clases" label="Todas las clases" /><Regresar /></div>
       <div className="mt-3 overflow-hidden rounded-2xl bg-black shadow-sm">
         {embed ? (
           <iframe className="aspect-video w-full" src={embed} title={lesson.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />

@@ -15,7 +15,7 @@ type Row = Record<string, unknown> & { id: string; position: number }
 
 // Editor genérico: lista, agrega, edita, reordena y borra filas de una tabla
 export default function TablaEditor({
-  tabla, titulo, campos, filtro, defaults, resumen, onChange, extraAntesDeGuardar,
+  tabla, titulo, campos, filtro, defaults, resumen, onChange, extraAntesDeGuardar, prellenar,
 }: {
   tabla: string
   titulo: string
@@ -25,6 +25,7 @@ export default function TablaEditor({
   resumen: (r: Row) => ReactNode
   onChange?: () => void
   extraAntesDeGuardar?: (valores: Record<string, unknown>, esNuevo: boolean) => Promise<Record<string, unknown> | null>
+  prellenar?: () => Record<string, unknown>
 }) {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [editando, setEditando] = useState<Row | 'nuevo' | null>(null)
@@ -44,7 +45,7 @@ export default function TablaEditor({
 
   function abrir(r: Row | 'nuevo') {
     setEditando(r)
-    setValores(r === 'nuevo' ? { ...defaults } : { ...r })
+    setValores(r === 'nuevo' ? { ...defaults, ...prellenar?.() } : { ...r })
   }
 
   async function guardar(e: FormEvent) {

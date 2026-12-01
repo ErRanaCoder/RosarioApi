@@ -265,3 +265,7 @@ grant execute on function public.ensure_profile() to authenticated;
 
 -- Que PostgREST vea los cambios de inmediato
 notify pgrst, 'reload schema';
+
+-- Nombre original de cada PDF (para mostrarlo y descargarlo con ese nombre)
+alter table public.resources add column if not exists file_name text;
+notify pgrst, 'reload schema';

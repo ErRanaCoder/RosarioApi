@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
-import { Cargando, ErrorBox, ProgressBar } from '../components/Layout'
+import { Cargando, ErrorBox, ProgressBar, Regresar } from '../components/Layout'
 import { loadChallenges } from '../lib/data'
 import { supabase } from '../lib/supabase'
 import type { Challenge } from '../lib/types'
@@ -31,6 +31,7 @@ export default function Retos() {
   if (!items) return <Cargando />
   return (
     <div>
+      <div><Regresar /></div>
       <h1 className="text-4xl font-semibold">Retos</h1>
       <p className="mt-1 text-suave">Pon en práctica lo que aprendes. Marca cada reto cuando lo termines.</p>
       {items.length > 0 && (

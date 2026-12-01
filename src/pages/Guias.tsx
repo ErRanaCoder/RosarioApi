@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Cargando, ErrorBox } from '../components/Layout'
+import { Cargando, ErrorBox, Regresar } from '../components/Layout'
 import { loadResources, pdfUrl } from '../lib/data'
 import type { Resource } from '../lib/types'
 
@@ -12,7 +12,7 @@ export default function Guias() {
     // Se abre la pestaña antes de pedir el link para que el celular no la bloquee
     const win = download ? null : window.open('', '_blank')
     try {
-      const url = await pdfUrl(r.file_path, download)
+      const url = await pdfUrl(r, download)
       if (win) win.location.href = url
       else window.location.href = url
     } catch (e) {
@@ -25,6 +25,7 @@ export default function Guias() {
   if (!items) return <Cargando />
   return (
     <div>
+      <div><Regresar /></div>
       <h1 className="text-4xl font-semibold">Guías y bonos en PDF</h1>
       <p className="mt-1 text-suave">Empieza por la guía principal y explora los bonos.</p>
       {items.length === 0 && <p className="tarjeta mt-6 p-6 text-suave">Pronto agregaremos tus guías.</p>}

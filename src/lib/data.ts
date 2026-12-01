@@ -51,10 +51,16 @@ export async function loadChallenges(): Promise<Challenge[]> {
   return (data as Challenge[]).sort(byPos)
 }
 
-export async function pdfUrl(path: string, download = false) {
+// Nombre con el que se descarga: el nombre original del archivo, o el título si no lo hay
+export const nombreDescarga = (r: Resource) => {
+  const base = (r.file_name || r.title || 'documento').trim()
+  return /\.pdf$/i.test(base) ? base : `${base}.pdf`
+}
+
+export async function pdfUrl(r: Resource, download = false) {
   const { data, error } = await supabase.storage
     .from('pdfs')
-    .createSignedUrl(path, 60 * 60, download ? { download: true } : undefined)
+    .createSignedUrl(r.file_path, 60 * 60, download ? { download: nombreDescarga(r) } : undefined)
   if (error) throw error
   return data.signedUrl
 }

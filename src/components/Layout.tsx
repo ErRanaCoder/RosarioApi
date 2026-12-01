@@ -11,8 +11,9 @@ const navApp = [
 ]
 
 export function Logo() {
+  const { session } = useAuth()
   return (
-    <Link to="/" className="flex items-center gap-2">
+    <Link to={session ? '/app' : '/'} className="flex items-center gap-2">
       <img src={BRAND.logo} alt="" className="h-8 w-8" />
       <span className="font-titulo text-xl font-semibold text-tinta">{BRAND.nombre}</span>
     </Link>
@@ -102,6 +103,14 @@ export function AppLayout() {
         ))}
       </nav>
     </>
+  )
+}
+
+export function Regresar({ to = '/app', label = 'Regresar a mi curso' }: { to?: string; label?: string }) {
+  return (
+    <Link to={to} className="mb-4 inline-flex items-center gap-2 rounded-full border border-linea bg-papel px-4 py-2 text-sm text-suave transition hover:border-marca hover:text-marca">
+      <span aria-hidden="true">←</span> {label}
+    </Link>
   )
 }
 

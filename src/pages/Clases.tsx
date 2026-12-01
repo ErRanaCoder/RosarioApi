@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Cargando, ErrorBox } from '../components/Layout'
+import { Cargando, ErrorBox, Regresar } from '../components/Layout'
 import LessonCard from '../components/LessonCard'
 import { LEVELS, type Level } from '../lib/types'
 import { useCursos } from '../lib/useCursos'
@@ -13,7 +13,8 @@ export default function Clases() {
     <div className="space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-semibold">Clases en video</h1>
+          <div><Regresar /></div>
+      <h1 className="text-4xl font-semibold">Clases en video</h1>
           <p className="mt-1 text-suave">Ordenadas desde tu primer rosario hasta diseños especiales.</p>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -19,7 +19,7 @@ export type Lesson = {
   youtube_url: string
   position: number
 }
-export type Resource = { id: string; title: string; description: string | null; file_path: string; position: number }
+export type Resource = { id: string; title: string; description: string | null; file_path: string; file_name: string | null; position: number }
 export type Challenge = { id: string; title: string; description: string | null; image_url: string | null; position: number }
 export type ContactMessage = { id: string; name: string; email: string; message: string; created_at: string }
 export type AllowedEmail = { email: string; created_at: string; note: string | null }
