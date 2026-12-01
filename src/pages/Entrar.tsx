@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { supabase, supabaseConfigurado } from '../lib/supabase'
 import { useAuth } from '../auth/AuthProvider'
+import CampoContrasena from '../components/CampoContrasena'
+import { whatsappLink } from '../config'
 
 type Modo = 'entrar' | 'registro' | 'olvide'
 
@@ -16,7 +18,7 @@ export default function Entrar() {
   const [params] = useSearchParams()
   const [modo, setModo] = useState<Modo>(params.get('registro') ? 'registro' : 'entrar')
   const [nombre, setNombre] = useState('')
-  const [email, setEmail] = useState('')
+  const [correo, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
@@ -32,6 +34,7 @@ export default function Entrar() {
     setError('')
     setAviso('')
     setEnviando(true)
+    const email = correo.trim().toLowerCase()
     try {
       if (modo === 'entrar') {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
@@ -47,7 +50,7 @@ export default function Entrar() {
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/nueva-contrasena` })
         if (error) throw error
-        setAviso('Si ese correo tiene cuenta, te llegará un enlace para crear una nueva contraseña.')
+        setAviso('Si ese correo tiene cuenta, te llegará un enlace para crear una nueva contraseña. Revisa también tu carpeta de spam.')
       }
     } catch (err) {
       setError(traducir(err instanceof Error ? err.message : String(err)))
@@ -72,12 +75,12 @@ export default function Entrar() {
           )}
           <div>
             <label className="etiqueta" htmlFor="email">Correo</label>
-            <input id="email" type="email" className="campo" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+            <input id="email" type="email" inputMode="email" className="campo" required value={correo} onChange={(e) => setEmail(e.target.value)} autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
           </div>
           {modo !== 'olvide' && (
             <div>
               <label className="etiqueta" htmlFor="password">Contraseña</label>
-              <input id="password" type="password" className="campo" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={modo === 'registro' ? 'new-password' : 'current-password'} />
+              <CampoContrasena id="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={modo === 'registro' ? 'new-password' : 'current-password'} />
             </div>
           )}
           {error && <p className="text-sm text-red-700">{error}</p>}
@@ -90,6 +93,7 @@ export default function Entrar() {
           {modo !== 'entrar' && <button className="block w-full hover:text-marca" onClick={() => setModo('entrar')}>Ya tengo cuenta, quiero entrar</button>}
           {modo !== 'registro' && <button className="block w-full hover:text-marca" onClick={() => setModo('registro')}>No tengo cuenta, quiero registrarme</button>}
           {modo === 'entrar' && <button className="block w-full hover:text-marca" onClick={() => setModo('olvide')}>Olvidé mi contraseña</button>}
+          {modo === 'olvide' && <a className="block w-full font-semibold text-marca hover:underline" href={whatsappLink('Hola, olvidé mi contraseña. Mi correo es: ')} target="_blank" rel="noreferrer">¿No te llegó el correo? Pídenos una contraseña nueva por WhatsApp</a>}
         </div>
       </div>
     </main>

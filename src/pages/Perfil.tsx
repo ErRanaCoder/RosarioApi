@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
+import CampoContrasena from '../components/CampoContrasena'
 import { Regresar } from '../components/Layout'
 
 export default function Perfil() {
@@ -28,7 +29,7 @@ export default function Perfil() {
         <div><label className="etiqueta">Correo</label><p className="text-sm text-suave">{profile?.email}</p></div>
         <div><label className="etiqueta">Acceso al curso</label><p className="text-sm">{profile?.has_access || profile?.role === 'admin' ? '✓ Activo' : 'Pendiente de activar'}</p></div>
         <div><label className="etiqueta" htmlFor="nombre">Nombre completo (aparece en tu certificado)</label><input id="nombre" className="campo" value={nombre} onChange={(e) => setNombre(e.target.value)} /></div>
-        <div><label className="etiqueta" htmlFor="pw">Nueva contraseña (opcional)</label><input id="pw" type="password" minLength={6} className="campo" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+        <div><label className="etiqueta" htmlFor="pw">Nueva contraseña (opcional)</label><CampoContrasena id="pw" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></div>
         <button className="btn-primario w-full">Guardar</button>
         {aviso && <p className="text-sm text-marca">{aviso}</p>}
       </form>
