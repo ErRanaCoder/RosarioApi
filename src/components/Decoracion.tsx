@@ -1,25 +1,30 @@
 import { BRAND } from '../config'
 
-// Ala de ángel dorada (se usa junto al saludo con el nombre)
-export function AlaAngel({ className = 'h-9 w-12' }: { className?: string }) {
+// Rosario dorado (se usa junto al saludo con el nombre)
+const cuentas = Array.from({ length: 17 }, (_, i) => {
+  // cuentas alrededor del círculo, dejando libre la parte de abajo para la medalla
+  const ang = (Math.PI / 2) + 0.42 + (i * (2 * Math.PI - 0.84)) / 16
+  return { x: 24 + 15 * Math.cos(ang), y: 19 + 15 * Math.sin(ang), grande: i % 6 === 3 }
+})
+
+export function Rosario({ className = 'h-14 w-11' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 48" className={className} aria-hidden="true">
+    <svg viewBox="0 0 48 72" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="ala-oro" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f3e3b5" />
-          <stop offset="0.55" stopColor="#d6bc7f" />
-          <stop offset="1" stopColor="#b39249" />
-        </linearGradient>
+        <radialGradient id="cuenta-oro" cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#fff6dc" />
+          <stop offset="0.5" stopColor="#d9bf82" />
+          <stop offset="1" stopColor="#a8843f" />
+        </radialGradient>
       </defs>
-      <path
-        fill="url(#ala-oro)"
-        d="M60 5C46 3 24 7 6 21c7 .6 13 .2 18-1C16 25.5 10 31.5 6 39.5c9-1 17-4.5 24-9-4 5-7 10-8 15.5C35 40 47 30 53.5 19.5 57.5 13 60 9 60 5Z"
-      />
-      <g fill="none" stroke="#fffaf0" strokeWidth="1.3" strokeLinecap="round" opacity="0.9">
-        <path d="M57 8C44 9 30 13 18 20" />
-        <path d="M55 12C44 17 32 24 20 33" />
-        <path d="M54 16C46 24 38 32 28 40" />
-      </g>
+      <circle cx="24" cy="19" r="15" fill="none" stroke="#cdb279" strokeWidth="0.8" />
+      <path d="M24 34v22" stroke="#cdb279" strokeWidth="0.8" />
+      {cuentas.map((c, i) => <circle key={i} cx={c.x} cy={c.y} r={c.grande ? 2.6 : 1.9} fill="url(#cuenta-oro)" />)}
+      <ellipse cx="24" cy="35" rx="3.2" ry="3.8" fill="url(#cuenta-oro)" stroke="#a8843f" strokeWidth="0.5" />
+      <circle cx="24" cy="42.5" r="1.9" fill="url(#cuenta-oro)" />
+      <circle cx="24" cy="47.5" r="1.9" fill="url(#cuenta-oro)" />
+      <circle cx="24" cy="52.5" r="1.9" fill="url(#cuenta-oro)" />
+      <path d="M22.4 56h3.2v4.6h4.4v3h-4.4V71h-3.2v-7.4H18v-3h4.4Z" fill="url(#cuenta-oro)" stroke="#a8843f" strokeWidth="0.5" />
     </svg>
   )
 }

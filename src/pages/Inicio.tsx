@@ -3,7 +3,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { Cargando, ErrorBox, ProgressBar } from '../components/Layout'
 import { lessonsOf } from '../lib/data'
 import { useCursos } from '../lib/useCursos'
-import { AlaAngel, ImagenSeccion } from '../components/Decoracion'
+import { ImagenSeccion, Rosario } from '../components/Decoracion'
 import { IMAGENES_SECCIONES } from '../config'
 
 const accesos = [
@@ -23,7 +23,7 @@ export default function Inicio() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="flex flex-wrap items-center gap-3 text-4xl font-semibold">Hola{nombre ? `, ${nombre}` : ''} <AlaAngel /></h1>
+        <h1 className="flex flex-wrap items-center gap-3 text-4xl font-semibold">Hola{nombre ? `, ${nombre}` : ''} <Rosario /></h1>
         <p className="mt-1 text-suave">Qué gusto tenerte aquí. Sigue aprendiendo a tu ritmo.</p>
       </div>
       {courses.length === 0 && <p className="tarjeta p-6 text-suave">Pronto habrá clases disponibles.</p>}
