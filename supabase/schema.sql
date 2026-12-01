@@ -562,7 +562,7 @@ end $$;
 drop policy if exists "leer con acceso" on public.lessons;
 create policy "leer con acceso" on public.lessons for select
   using (has_access() or (es_demo() and es_vista_previa(id)));
--- Los PDFs y el avance siguen siendo solo para acceso completo (sin cambios)
+-- El avance (clases vistas) sigue siendo solo para acceso completo
 
 -- Entrar con clave: completa o de vista previa, y se registra la entrada
 create or replace function public.entrar_con_clave(p_clave text, p_nombre text) returns void
