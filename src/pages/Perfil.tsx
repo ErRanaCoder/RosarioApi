@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import CampoContrasena from '../components/CampoContrasena'
 import { Regresar } from '../components/Layout'
 import { useSalir } from '../components/Salir'
+import { Encabezado } from '../components/Decoracion'
 
 export default function Perfil() {
   const { session, profile, refreshProfile } = useAuth()
@@ -27,7 +28,7 @@ export default function Perfil() {
   return (
     <div className="mx-auto max-w-lg">
       <div><Regresar /></div>
-      <h1 className="text-4xl font-semibold">Mi perfil</h1>
+      <Encabezado etiqueta="Tu cuenta" titulo="Mi perfil" />
       <form onSubmit={guardar} className="tarjeta mt-6 space-y-4 p-6">
         {conClave
           ? <div><label className="etiqueta">Forma de entrar</label><p className="text-sm text-suave">Con tu nombre y clave de acceso</p></div>

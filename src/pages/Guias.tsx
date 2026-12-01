@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Cargando, ErrorBox, Regresar } from '../components/Layout'
 import { loadResources, pdfUrl } from '../lib/data'
 import type { Resource } from '../lib/types'
+import { Encabezado } from '../components/Decoracion'
 
 export default function Guias() {
   const [items, setItems] = useState<Resource[] | null>(null)
@@ -26,8 +27,7 @@ export default function Guias() {
   return (
     <div>
       <div><Regresar /></div>
-      <h1 className="text-4xl font-semibold">Guías y bonos en PDF</h1>
-      <p className="mt-1 text-suave">Empieza por la guía principal y explora los bonos.</p>
+      <Encabezado etiqueta="Biblioteca" titulo="Guías y bonos en PDF" texto="Empieza por la guía principal y explora los bonos." />
       {items.length === 0 && <p className="tarjeta mt-6 p-6 text-suave">Pronto agregaremos tus guías.</p>}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((r) => (

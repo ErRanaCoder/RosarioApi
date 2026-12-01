@@ -6,6 +6,7 @@ import { loadChallenges } from '../lib/data'
 import { supabase } from '../lib/supabase'
 import { borrarFoto, guardarFoto, leerFotos, reducirFoto } from '../lib/fotosLocales'
 import type { Challenge } from '../lib/types'
+import { Encabezado } from '../components/Decoracion'
 
 export default function Retos() {
   const { session } = useAuth()
@@ -80,8 +81,7 @@ export default function Retos() {
   return (
     <div>
       <div><Regresar /></div>
-      <h1 className="text-4xl font-semibold">Retos</h1>
-      <p className="mt-1 text-suave">Pon en práctica lo que aprendes. Para completar un reto, sube una foto del rosario que hiciste.</p>
+      <Encabezado etiqueta="Práctica" titulo="Retos" texto="Pon en práctica lo que aprendes. Para completar un reto, sube una foto del rosario que hiciste." />
       <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-plata-claro px-3 py-1 text-xs text-suave">🔒 Tus fotos se guardan solo en este celular o computadora. Nadie más puede verlas.</p>
       <input ref={input} type="file" accept="image/*" className="sr-only" onChange={(e) => fotoElegida(e.target.files?.[0])} />
 

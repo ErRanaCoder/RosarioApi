@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Regresar } from '../components/Layout'
 import { useDialogos } from '../components/Dialogos'
+import { Encabezado } from '../components/Decoracion'
 
 type Fila = { nombre: string; precio: string; piezas: string; usadas: string }
 type Estado = {
@@ -79,8 +80,7 @@ export default function Calculadora() {
   return (
     <div>
       <div><Regresar /></div>
-      <h1 className="text-4xl font-semibold">Calculadora de costos</h1>
-      <p className="mt-1 text-suave">Calcula cuánto te cuesta hacer un rosario y a qué precio venderlo. Todo en pesos mexicanos.</p>
+      <Encabezado etiqueta="Herramienta" titulo="Calculadora de costos" texto="Calcula cuánto te cuesta hacer un rosario y a qué precio venderlo. Todo en pesos mexicanos." />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">

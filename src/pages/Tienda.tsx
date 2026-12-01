@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Regresar } from '../components/Layout'
+import { Encabezado } from '../components/Decoracion'
 
 const amazon = (q: string) => `https://www.amazon.com.mx/s?k=${encodeURIComponent(q)}`
 const mercadoLibre = (q: string) => `https://listado.mercadolibre.com.mx/${encodeURIComponent(q.trim().replace(/\s+/g, '-'))}`
@@ -41,8 +42,7 @@ export default function Tienda() {
   return (
     <div>
       <div><Regresar /></div>
-      <h1 className="text-4xl font-semibold">Tienda de materiales</h1>
-      <p className="mt-1 text-suave">Encuentra tus materiales en Amazon México o Mercado Libre. Se abren en otra pestaña.</p>
+      <Encabezado etiqueta="Materiales" titulo="Tienda de materiales" texto="Encuentra tus materiales en Amazon México o Mercado Libre. Se abren en otra pestaña." />
 
       <form onSubmit={buscar} className="tarjeta mt-6 p-5">
         <label className="etiqueta" htmlFor="material">¿Qué material buscas?</label>

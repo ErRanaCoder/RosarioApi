@@ -101,3 +101,42 @@ export function ArcoGotico({ children, className = '' }: { children: ReactNode; 
     </div>
   )
 }
+
+// Encabezado de página del curso: banda nocturna con rosetón, igual que la portada
+export function Encabezado({ etiqueta, titulo, texto, children }: { etiqueta?: string; titulo: ReactNode; texto?: ReactNode; children?: ReactNode }) {
+  return (
+    <header className="fondo-noche relative mb-8 overflow-hidden rounded-3xl px-6 py-8 text-marfil shadow-[0_18px_40px_rgba(29,31,54,0.25)] sm:px-10 sm:py-10">
+      <Roseton className="pointer-events-none absolute -top-16 -right-20 h-64 w-64 opacity-20 sm:-right-10 sm:h-72 sm:w-72" />
+      <div className="relative flex flex-wrap items-end justify-between gap-5">
+        <div className="max-w-2xl">
+          {etiqueta && <p className="text-[11px] font-semibold tracking-[0.3em] text-dorado uppercase">{etiqueta}</p>}
+          <h1 className="mt-2 text-3xl leading-tight font-semibold sm:text-5xl">{titulo}</h1>
+          <div className="mt-4 h-px w-20 bg-linear-to-r from-dorado to-transparent" />
+          {texto && <p className="mt-4 text-sm text-marfil/80 sm:text-base">{texto}</p>}
+        </div>
+        {children}
+      </div>
+    </header>
+  )
+}
+
+// Anillo de avance dorado
+export function AnilloAvance({ valor, children, className = 'h-36 w-36' }: { valor: number; children?: ReactNode; className?: string }) {
+  const r = 52
+  const c = 2 * Math.PI * r
+  return (
+    <div className={`relative ${className}`}>
+      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+        <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(214,188,127,0.18)" strokeWidth="7" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke="url(#anillo-oro)" strokeWidth="7" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, Math.max(0, valor)))} className="transition-all duration-700" />
+        <defs>
+          <linearGradient id="anillo-oro" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f3e3b5" />
+            <stop offset="1" stopColor="#c4a15b" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>
+    </div>
+  )
+}

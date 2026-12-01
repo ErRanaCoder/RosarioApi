@@ -5,6 +5,7 @@ import { loadResources, pdfUrl } from '../lib/data'
 import { useCursos } from '../lib/useCursos'
 import { youtubeThumb } from '../lib/youtube'
 import type { Resource } from '../lib/types'
+import { Encabezado } from '../components/Decoracion'
 
 type Filtro = 'todo' | 'videos' | 'guias'
 
@@ -54,8 +55,7 @@ export default function Buscar() {
   return (
     <div>
       <div><Regresar /></div>
-      <h1 className="text-4xl font-semibold">Buscar</h1>
-      <p className="mt-1 text-suave">Encuentra cualquier video o guía. Escribe una palabra o mira todo lo disponible.</p>
+      <Encabezado etiqueta="Encuentra" titulo="Buscar" texto="Encuentra cualquier video o guía. Escribe una palabra o mira todo lo disponible." />
 
       <div className="sticky top-16 z-10 -mx-4 mt-5 bg-crema/95 px-4 py-3 backdrop-blur">
         <div className="relative">

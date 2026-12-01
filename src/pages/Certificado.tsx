@@ -5,6 +5,7 @@ import { Cargando, ErrorBox, ProgressBar, Regresar } from '../components/Layout'
 import { lessonsOf } from '../lib/data'
 import { supabase } from '../lib/supabase'
 import { useCursos } from '../lib/useCursos'
+import { Encabezado } from '../components/Decoracion'
 
 export default function Certificado() {
   const { profile, refreshProfile } = useAuth()
@@ -28,8 +29,7 @@ export default function Certificado() {
   return (
     <div className="mx-auto max-w-3xl">
       <div><Regresar /></div>
-      <h1 className="text-4xl font-semibold">Tu certificado</h1>
-      <p className="mt-1 text-suave">Se libera al completar el 100% de las clases del curso.</p>
+      <Encabezado etiqueta="Reconocimiento" titulo="Tu certificado" texto="Se libera al completar el 100% de las clases del curso." />
       {courses.map((c) => {
         const all = lessonsOf(c)
         const vistas = all.filter((l) => done.has(l.id)).length
