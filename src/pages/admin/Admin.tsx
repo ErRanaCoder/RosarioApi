@@ -6,6 +6,7 @@ const tabs = [
   { to: '/admin/clases', label: 'Cursos y clases' },
   { to: '/admin/pdfs', label: 'PDFs' },
   { to: '/admin/retos', label: 'Retos' },
+  { to: '/admin/certificado', label: 'Certificado' },
   { to: '/admin/mensajes', label: 'Mensajes' },
 ]
 

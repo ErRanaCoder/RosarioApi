@@ -10,7 +10,7 @@ async function logoComoDataUrl(): Promise<string | null> {
   } catch { return null }
 }
 
-export async function descargarCertificado(nombre: string, curso: string, fecha: Date) {
+export async function crearCertificado(nombre: string, curso: string, fecha: Date) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
   const W = 297, H = 210
   const marca: [number, number, number] = [134, 103, 44]
@@ -62,5 +62,16 @@ export async function descargarCertificado(nombre: string, curso: string, fecha:
   doc.setFontSize(8.5); doc.setTextColor(140, 130, 134)
   doc.text('Reconocimiento simbólico de participación, sin validez oficial.', W / 2, H - 20, { align: 'center' })
 
+  return doc
+}
+
+export async function descargarCertificado(nombre: string, curso: string, fecha: Date) {
+  const doc = await crearCertificado(nombre, curso, fecha)
   doc.save(`Certificado - ${nombre}.pdf`)
+}
+
+// Para la vista previa del panel admin
+export async function certificadoComoArchivo(nombre: string, curso: string, fecha: Date) {
+  const doc = await crearCertificado(nombre, curso, fecha)
+  return new File([doc.output('blob')], `Certificado - ${nombre}.pdf`, { type: 'application/pdf' })
 }
