@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Cargando, ErrorBox } from '../../components/Layout'
 import { supabase } from '../../lib/supabase'
+import { useDialogos } from '../../components/Dialogos'
 
 export type Campo = {
   name: string
@@ -32,6 +33,7 @@ export default function TablaEditor({
   const [valores, setValores] = useState<Record<string, unknown>>({})
   const [error, setError] = useState<unknown>(null)
   const [guardando, setGuardando] = useState(false)
+  const dlg = useDialogos()
 
   const cargar = useCallback(async () => {
     let q = supabase.from(tabla).select('*').order('position')
@@ -68,6 +70,7 @@ export default function TablaEditor({
       setEditando(null)
       await cargar()
       onChange?.()
+      dlg.notificar(esNuevo ? 'Agregado correctamente' : 'Cambios guardados')
     } catch (err) {
       setError(err)
     } finally {
@@ -76,9 +79,11 @@ export default function TablaEditor({
   }
 
   async function borrar(r: Row) {
-    if (!window.confirm('¿Seguro que quieres borrarlo? No se puede deshacer.')) return
+    const ok = await dlg.confirmar({ titulo: 'Borrar', mensaje: <>¿Seguro que quieres borrar <b>{String(r.title ?? 'este elemento')}</b>? Esta acción no se puede deshacer.</>, textoAceptar: 'Sí, borrar', peligro: true })
+    if (!ok) return
     const { error } = await supabase.from(tabla).delete().eq('id', r.id)
     if (error) setError(error)
+    else dlg.notificar('Borrado correctamente')
     await cargar()
     onChange?.()
   }

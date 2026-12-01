@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { ErrorBox, Cargando } from '../../components/Layout'
 import { supabase } from '../../lib/supabase'
 import type { AllowedEmail, Profile } from '../../lib/types'
+import { useDialogos } from '../../components/Dialogos'
 
 export default function Alumnas() {
   const [profiles, setProfiles] = useState<Profile[] | null>(null)
@@ -12,6 +13,7 @@ export default function Alumnas() {
   const [buscar, setBuscar] = useState('')
   const [error, setError] = useState<unknown>(null)
   const [aviso, setAviso] = useState('')
+  const dlg = useDialogos()
 
   const cargar = useCallback(async () => {
     const [p, a, lp, l] = await Promise.all([
@@ -39,30 +41,47 @@ export default function Alumnas() {
     const { error } = await supabase.from('allowed_emails').upsert(lista.map((email) => ({ email })))
     if (error) { setError(error); return }
     setAviso(`Acceso activado para ${lista.length} correo(s). Si ya tenían cuenta, entran de inmediato; si no, al registrarse con ese correo.`)
+    dlg.notificar(`Acceso activado para ${lista.length} correo(s)`)
     setCorreos('')
     cargar()
   }
 
   async function quitar(email: string) {
-    if (!window.confirm(`¿Quitar el acceso a ${email}?`)) return
+    const ok = await dlg.confirmar({ titulo: 'Quitar acceso', mensaje: <>¿Quitar el acceso al curso a <b>{email}</b>? Su cuenta y su avance se conservan; puedes volver a activarla cuando quieras.</>, textoAceptar: 'Quitar acceso', peligro: true })
+    if (!ok) return
     const { error } = await supabase.from('allowed_emails').delete().eq('email', email)
     if (error) setError(error)
     cargar()
   }
 
   async function nuevaContrasena(p: Profile) {
-    const pw = window.prompt(`Escribe la nueva contraseña para ${p.email} (mínimo 6 caracteres). Después envíasela por WhatsApp.`)
+    const pw = await dlg.pedir({
+      titulo: 'Poner contraseña nueva',
+      mensaje: <>Escribe la contraseña nueva para <b>{p.email}</b>. Después envíasela por WhatsApp para que pueda entrar.</>,
+      etiqueta: 'Contraseña nueva',
+      placeholder: 'Mínimo 6 caracteres',
+      contrasena: true,
+      minimo: 6,
+      textoAceptar: 'Guardar contraseña',
+    })
     if (!pw) return
-    const { data, error } = await supabase.rpc('admin_set_password', { target_email: p.email, new_password: pw.trim() })
-    if (error) { window.alert(`No se pudo cambiar: ${error.message}`); return }
-    setAviso(data ? `Listo: ${p.email} ya puede entrar con la nueva contraseña.` : `No se encontró la cuenta ${p.email}.`)
+    const { data, error } = await supabase.rpc('admin_set_password', { target_email: p.email, new_password: pw })
+    if (error) { await dlg.aviso({ titulo: 'No se pudo cambiar la contraseña', mensaje: error.message, tono: 'error' }); return }
+    if (data) await dlg.aviso({ titulo: 'Contraseña actualizada', mensaje: <><b>{p.email}</b> ya puede entrar con la contraseña nueva. Recuerda enviársela por WhatsApp.</>, tono: 'exito' })
+    else await dlg.aviso({ titulo: 'Cuenta no encontrada', mensaje: `No se encontró la cuenta ${p.email}.`, tono: 'error' })
   }
 
   async function eliminar(p: Profile) {
-    if (!window.confirm(`¿Eliminar la cuenta ${p.email}? Se borra su cuenta, su acceso y su avance. No se puede deshacer.`)) return
+    const ok = await dlg.confirmar({
+      titulo: 'Eliminar cuenta',
+      mensaje: <>Se eliminará la cuenta <b>{p.email}</b> junto con su acceso y su avance. <b>Esta acción no se puede deshacer.</b></>,
+      textoAceptar: 'Sí, eliminar',
+      peligro: true,
+    })
+    if (!ok) return
     const { data, error } = await supabase.rpc('admin_delete_user', { target_email: p.email })
-    if (error) { window.alert(`No se pudo eliminar: ${error.message}`); return }
-    setAviso(data ? `Se eliminó la cuenta ${p.email}.` : `No se encontró la cuenta ${p.email}.`)
+    if (error) { await dlg.aviso({ titulo: 'No se pudo eliminar', mensaje: error.message, tono: 'error' }); return }
+    dlg.notificar(data ? `Se eliminó la cuenta ${p.email}` : `No se encontró la cuenta ${p.email}`, data ? 'exito' : 'error')
     cargar()
   }
 

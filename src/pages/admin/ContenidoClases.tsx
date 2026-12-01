@@ -3,12 +3,14 @@ import { supabase } from '../../lib/supabase'
 import { LEVELS, type Course, type Module } from '../../lib/types'
 import { youtubeId, youtubeThumb } from '../../lib/youtube'
 import TablaEditor from './TablaEditor'
+import { useDialogos } from '../../components/Dialogos'
 
 export default function ContenidoClases() {
   const [courses, setCourses] = useState<Course[]>([])
   const [courseId, setCourseId] = useState('')
   const [modules, setModules] = useState<Module[]>([])
   const [moduleId, setModuleId] = useState('')
+  const dlg = useDialogos()
 
   const cargarCursos = useCallback(async () => {
     const { data } = await supabase.from('courses').select('*').order('position')
@@ -78,7 +80,7 @@ export default function ContenidoClases() {
             { name: 'description', label: 'Instrucciones o materiales de la clase', type: 'textarea' },
           ]}
           extraAntesDeGuardar={async (v) => {
-            if (!youtubeId(String(v.youtube_url ?? ''))) { window.alert('Ese link de YouTube no es válido.'); return null }
+            if (!youtubeId(String(v.youtube_url ?? ''))) { await dlg.aviso({ titulo: 'Link de YouTube no válido', mensaje: 'Copia el link desde YouTube (botón Compartir) y pégalo completo, por ejemplo https://youtu.be/abc123XYZ00.', tono: 'error' }); return null }
             return v
           }}
           resumen={(r) => {

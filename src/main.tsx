@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { AuthProvider } from './auth/AuthProvider'
+import { DialogosProvider } from './components/Dialogos'
 import { AppLayout, PublicLayout } from './components/Layout'
 import { RequireAccess, RequireAdmin } from './components/Guards'
 import Landing from './pages/Landing'
@@ -26,6 +27,7 @@ import Mensajes from './pages/admin/Mensajes'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
+      <DialogosProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<PublicLayout />}>
@@ -57,6 +59,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      </DialogosProvider>
     </AuthProvider>
   </StrictMode>,
 )
