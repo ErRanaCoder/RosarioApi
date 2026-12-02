@@ -231,21 +231,5 @@
 <circle cx="400" cy="787" r="7.6" fill="url(#perla)" filter="url(#sombraS)"/><circle cx="397.3" cy="784.2" r="2.1" fill="#fff" opacity="0.75"/>
 <circle cx="400" cy="806" r="7.6" fill="url(#perla)" filter="url(#sombraS)"/><circle cx="397.3" cy="803.2" r="2.1" fill="#fff" opacity="0.75"/>
 <circle cx="400" cy="833" r="11.4" fill="url(#oro)" filter="url(#sombraS)"/><circle cx="396.0" cy="828.2" r="3.2" fill="#fff" opacity="0.75"/>
-<g transform="translate(400 887.9000000000001) scale(0.95)" filter="url(#sombraS)">
-<rect x="-5" y="-38" width="10" height="86" rx="2" fill="url(#oroLineal)"/>
-<rect x="-28" y="-18" width="56" height="10" rx="2" fill="url(#oroLineal)"/>
-<circle cx="0" cy="-42" r="6.5" fill="url(#oroLineal)"/>
-<circle cx="5" cy="-38" r="4.6" fill="url(#oroLineal)"/>
-<circle cx="-5" cy="-38" r="4.6" fill="url(#oroLineal)"/>
-<circle cx="0" cy="52" r="6.5" fill="url(#oroLineal)"/>
-<circle cx="-5" cy="48" r="4.6" fill="url(#oroLineal)"/>
-<circle cx="5" cy="48" r="4.6" fill="url(#oroLineal)"/>
-<circle cx="-32" cy="-13" r="6.5" fill="url(#oroLineal)"/>
-<circle cx="-28" cy="-18" r="4.6" fill="url(#oroLineal)"/>
-<circle cx="-28" cy="-8" r="4.6" fill="url(#oroLineal)"/>
-<circle cx="32" cy="-13" r="6.5" fill="url(#oroLineal)"/>
-<circle cx="28" cy="-8" r="4.6" fill="url(#oroLineal)"/>
-<circle cx="28" cy="-18" r="4.6" fill="url(#oroLineal)"/>
-<circle cx="0" cy="-13" r="4" fill="#fff4cf" opacity="0.8"/></g>
 
 </svg>
